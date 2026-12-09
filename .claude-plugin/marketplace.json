@@ -1,10 +1,10 @@
 {
   "name": "minniai",
   "owner": {
-    "name": "MinniAI",
+    "name": "Minni AI Corp.",
     "url": "https://minniai.com"
   },
-  "description": "MinniAI's Claude Code plugins.",
+  "description": "Minni AI Corp.'s Claude Code plugins.",
   "plugins": [
     {
       "name": "minnimemory",

@@ -2,12 +2,12 @@
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/minniai-com-minnimemory-plugin-qb88nf?v=6162f7730cc6cbdbbeac81fcb8d5cd94)](https://m8ven.ai/mcp/minniai-com-minnimemory-plugin-qb88nf?s=readme)
 
-MinniMemoryMCP 1.6.3 as a Claude Code plugin. It audits the memory files Claude Code loads
+MinniMemoryMCP 1.6.4 as a Claude Code plugin. It audits the memory files Claude Code loads
 (`CLAUDE.md`, `AGENTS.md`, your memory folder) and compiles them into a small AlwaysOnMemory
 body that loads every turn, plus OnDemandMemory files that load only when a task needs them.
 Every change is lossless and undoable: the originals are backed up first and `undo` puts them
 back byte for byte. Everything runs on your machine, on your own files, only when you ask.
-Built by [Minni AI](https://minniai.com). Docs: https://minniai.com/minnimemorymcp/docs. AI agents: start at https://minniai.com/agents.md. Demo video: https://www.youtube.com/watch?v=8T3DyjLUfKk.
+Built by [Minni AI Corp.](https://minniai.com). Docs: https://minniai.com/minnimemorymcp/docs. AI agents: start at https://minniai.com/agents.md. Demo video: https://www.youtube.com/watch?v=8T3DyjLUfKk.
 
 ## Requirements
 
@@ -127,5 +127,7 @@ run `undo` first if you want the originals back. The small records under
 
 ## Licence
 
-Apache-2.0, see `LICENSE`. Third-party code bundled in `server/` is listed with its licences in
-`THIRD_PARTY_NOTICES.md`.
+Apache-2.0, see `LICENSE` and `NOTICE`. Third-party code bundled in `server/` is listed with its
+licences in `THIRD_PARTY_NOTICES.md`.
+
+Copyright 2026 Minni AI Corp. Licensed under Apache-2.0.

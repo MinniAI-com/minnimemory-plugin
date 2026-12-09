@@ -1,4 +1,4 @@
-/* MinniMemoryMCP (c) 2026 MinniAI. Licensed under the Apache License, Version 2.0, see LICENSE. */
+/* MinniMemoryMCP (c) 2026 Minni AI Corp. Licensed under the Apache License, Version 2.0, see LICENSE. */
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
 import {
   require_additionalItems,
@@ -24,14 +24,14 @@ import {
   require_ucs2length,
   require_uniqueItems,
   require_validation
-} from "../chunks/chunk-OO27C4EA.mjs";
-import "../chunks/chunk-3ONYQZA5.mjs";
-import "../chunks/chunk-NYXVOVH6.mjs";
-import "../chunks/chunk-LJYPV32N.mjs";
-import "../chunks/chunk-M2TXINX3.mjs";
+} from "../chunks/chunk-V4RBZ36S.mjs";
+import "../chunks/chunk-HRMLVBRZ.mjs";
+import "../chunks/chunk-VHFDNICE.mjs";
+import "../chunks/chunk-NARU3ZA4.mjs";
+import "../chunks/chunk-LP3WZTMB.mjs";
 import {
   __toESM
-} from "../chunks/chunk-MBIO7GT5.mjs";
+} from "../chunks/chunk-I2EADMEQ.mjs";
 
 // minnimemory-part:minnimemory-part:38
 var m0 = __toESM(require_core());

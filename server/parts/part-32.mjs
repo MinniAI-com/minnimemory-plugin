@@ -1,8 +1,8 @@
-/* MinniMemoryMCP (c) 2026 MinniAI. Licensed under the Apache License, Version 2.0, see LICENSE. */
+/* MinniMemoryMCP (c) 2026 Minni AI Corp. Licensed under the Apache License, Version 2.0, see LICENSE. */
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
 import {
   interfaces_exports
-} from "../chunks/chunk-33GW46RP.mjs";
+} from "../chunks/chunk-PKHZNDB7.mjs";
 import {
   Options_exports,
   Refs_exports,
@@ -32,27 +32,27 @@ import {
   v3_exports,
   v4_mini_exports,
   zod_compat_exports
-} from "../chunks/chunk-CHRVGF77.mjs";
-import "../chunks/chunk-VINBFK5Z.mjs";
-import "../chunks/chunk-W6EM65TI.mjs";
-import "../chunks/chunk-HZLGKSSJ.mjs";
-import "../chunks/chunk-BQDL5NNU.mjs";
-import "../chunks/chunk-7OW53HK5.mjs";
-import "../chunks/chunk-YLGNQZZ5.mjs";
-import "../chunks/chunk-TODACWXJ.mjs";
-import "../chunks/chunk-GHGGJZAM.mjs";
-import "../chunks/chunk-U4CF5LHA.mjs";
-import "../chunks/chunk-QFPZVLUG.mjs";
-import "../chunks/chunk-7TYJQIKX.mjs";
-import "../chunks/chunk-4P5W6DM7.mjs";
-import "../chunks/chunk-KRRAX6MY.mjs";
-import "../chunks/chunk-PPUMLTTU.mjs";
-import "../chunks/chunk-5BI3BTAN.mjs";
-import "../chunks/chunk-HUJOMIAG.mjs";
-import "../chunks/chunk-AIS4IEIR.mjs";
-import "../chunks/chunk-742AMJQQ.mjs";
-import "../chunks/chunk-7K53IRI5.mjs";
-import "../chunks/chunk-MBIO7GT5.mjs";
+} from "../chunks/chunk-GEE246IW.mjs";
+import "../chunks/chunk-XLFSCPGK.mjs";
+import "../chunks/chunk-456A6QJR.mjs";
+import "../chunks/chunk-O3JTSZDD.mjs";
+import "../chunks/chunk-F67M5TW3.mjs";
+import "../chunks/chunk-FMIDI72N.mjs";
+import "../chunks/chunk-7XWTOVEC.mjs";
+import "../chunks/chunk-D53ALYAR.mjs";
+import "../chunks/chunk-HEYTQWJA.mjs";
+import "../chunks/chunk-XE6JSJYA.mjs";
+import "../chunks/chunk-AKGOCUL4.mjs";
+import "../chunks/chunk-IAYFV7W7.mjs";
+import "../chunks/chunk-4FTA3IRL.mjs";
+import "../chunks/chunk-EQ4GODXX.mjs";
+import "../chunks/chunk-PIVVLQRL.mjs";
+import "../chunks/chunk-XFS3NNIH.mjs";
+import "../chunks/chunk-WCRMQD4X.mjs";
+import "../chunks/chunk-TCX6VFGX.mjs";
+import "../chunks/chunk-QZD7KQKV.mjs";
+import "../chunks/chunk-N4GWHHLL.mjs";
+import "../chunks/chunk-I2EADMEQ.mjs";
 export {
   external_exports as m0,
   v3_exports as m1,

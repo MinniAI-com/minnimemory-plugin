@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* MinniMemoryMCP (c) 2026 MinniAI. Licensed under the Apache License, Version 2.0, see LICENSE. */
+/* MinniMemoryMCP (c) 2026 Minni AI Corp. Licensed under the Apache License, Version 2.0, see LICENSE. */
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
 import {
   forgetPlaced,
@@ -7,21 +7,21 @@ import {
   renderDriftNotice,
   renderHook,
   renderPollAdvice
-} from "./chunks/chunk-WKVIEMV5.mjs";
+} from "./chunks/chunk-7NBXICND.mjs";
 import {
   RecallDirError,
   recallDir
-} from "./chunks/chunk-HU5IHSAF.mjs";
+} from "./chunks/chunk-ZUECG3Z2.mjs";
 import {
   preciseReadOutput
-} from "./chunks/chunk-UORE7WUP.mjs";
+} from "./chunks/chunk-DYDBA2PJ.mjs";
 import {
   VERSION,
   buildPreview,
   exitCodeFor,
   renderPreviewJson,
   renderPreviewText
-} from "./chunks/chunk-IAT55WR6.mjs";
+} from "./chunks/chunk-G3S2PGL3.mjs";
 import {
   compiledFolders,
   discoveryRecordPath,
@@ -31,19 +31,19 @@ import {
   recordedSet,
   saveDiscovery,
   saveStart
-} from "./chunks/chunk-4QLJF4H5.mjs";
+} from "./chunks/chunk-KD73H76C.mjs";
 import {
   model,
   readWorkload,
   renderBounds,
   renderModel,
   renderNoWorkload
-} from "./chunks/chunk-QB7N7WI3.mjs";
+} from "./chunks/chunk-LMQBUH6E.mjs";
 import {
   McpTargetError,
   loadManifest,
   recall
-} from "./chunks/chunk-CNQG75H5.mjs";
+} from "./chunks/chunk-MZDL5I7V.mjs";
 import {
   DiscoveryError,
   PolicyError,
@@ -82,13 +82,13 @@ import {
   runUninstall,
   undoNoBackupMessage,
   undoRefusal
-} from "./chunks/chunk-H7JIK2UL.mjs";
+} from "./chunks/chunk-RWQKMHZJ.mjs";
 import {
   BenchError,
   bounds,
   initCommand,
   undoCommand
-} from "./chunks/chunk-4SN2PCRW.mjs";
+} from "./chunks/chunk-O4E542HL.mjs";
 import {
   FolderError,
   planMoves,
@@ -97,11 +97,11 @@ import {
   recordLoad,
   repoRecordPath,
   repoRecordedSet
-} from "./chunks/chunk-FUA2HKHZ.mjs";
+} from "./chunks/chunk-6WM3PJDT.mjs";
 import {
   parseReadHookInput,
   recordRead
-} from "./chunks/chunk-QS6X4N6G.mjs";
+} from "./chunks/chunk-4YFNSXF7.mjs";
 import {
   COMPILED_DIR_NAME,
   MAX_BUDGET,
@@ -112,13 +112,13 @@ import {
   hostLabel,
   isHostName,
   setHost
-} from "./chunks/chunk-BW2V7WES.mjs";
+} from "./chunks/chunk-GGNKZKGJ.mjs";
 import {
   isProfileName
-} from "./chunks/chunk-MVOMFGIS.mjs";
-import "./chunks/chunk-LRHYEO76.mjs";
-import "./chunks/chunk-DIXCHENI.mjs";
-import "./chunks/chunk-MBIO7GT5.mjs";
+} from "./chunks/chunk-6PEKO62Z.mjs";
+import "./chunks/chunk-CBRZU6OE.mjs";
+import "./chunks/chunk-OKDNO3ZM.mjs";
+import "./chunks/chunk-I2EADMEQ.mjs";
 
 // src/surface/cli.ts
 import fs from "node:fs";
@@ -427,8 +427,8 @@ function runMcpCommand(target, values) {
   }
   void (async () => {
     const [{ StdioServerTransport }, { createMcpServer }] = await Promise.all([
-      import("./chunks/stdio-QECGV42X.mjs"),
-      import("./chunks/mcpServer-YQXAILAP.mjs")
+      import("./chunks/stdio-JJLAZWYP.mjs"),
+      import("./chunks/mcpServer-RFK2CDWL.mjs")
     ]);
     const server = createMcpServer(root, {
       profile: profileName,
@@ -950,8 +950,8 @@ ${result.output}
     if (!MCP_STASHED) return runMcpCommand(target, values);
     void (async () => {
       const [{ StdioServerTransport }, { createDisabledMcpServer, DISABLED_MESSAGE }] = await Promise.all([
-        import("./chunks/stdio-QECGV42X.mjs"),
-        import("./chunks/mcpServer-YQXAILAP.mjs")
+        import("./chunks/stdio-JJLAZWYP.mjs"),
+        import("./chunks/mcpServer-RFK2CDWL.mjs")
       ]);
       process.stderr.write(`
   mcp: ${DISABLED_MESSAGE}

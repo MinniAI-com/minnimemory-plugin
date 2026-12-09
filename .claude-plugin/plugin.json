@@ -1,10 +1,10 @@
 {
   "name": "minnimemory",
   "displayName": "MinniMemoryMCP",
-  "version": "1.6.3",
+  "version": "1.6.4",
   "description": "Curated memory for Claude Code: audits your memory files and compiles them into a small always-on body plus files loaded on demand, then shows what that saved. Offline, lossless, undoable.",
   "author": {
-    "name": "MinniAI",
+    "name": "Minni AI Corp.",
     "email": "admin@minniai.com",
     "url": "https://minniai.com"
   },

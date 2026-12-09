@@ -1,15 +1,15 @@
-/* MinniMemoryMCP (c) 2026 MinniAI. Licensed under the Apache License, Version 2.0, see LICENSE. */
+/* MinniMemoryMCP (c) 2026 Minni AI Corp. Licensed under the Apache License, Version 2.0, see LICENSE. */
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
 import {
   episodic_exports,
   instructions_exports
-} from "../chunks/chunk-MVOMFGIS.mjs";
+} from "../chunks/chunk-6PEKO62Z.mjs";
 import {
   text_exports,
   tokenizer_exports,
   types_exports
-} from "../chunks/chunk-DIXCHENI.mjs";
-import "../chunks/chunk-MBIO7GT5.mjs";
+} from "../chunks/chunk-OKDNO3ZM.mjs";
+import "../chunks/chunk-I2EADMEQ.mjs";
 export {
   types_exports as m0,
   tokenizer_exports as m1,
