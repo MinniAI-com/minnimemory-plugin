@@ -2,7 +2,7 @@
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/minniai-com-minnimemory-plugin-qb88nf?v=6162f7730cc6cbdbbeac81fcb8d5cd94)](https://m8ven.ai/mcp/minniai-com-minnimemory-plugin-qb88nf?s=readme)
 
-MinniMemoryMCP 1.6.2 as a Claude Code plugin. It audits the memory files Claude Code loads
+MinniMemoryMCP 1.6.3 as a Claude Code plugin. It audits the memory files Claude Code loads
 (`CLAUDE.md`, `AGENTS.md`, your memory folder) and compiles them into a small AlwaysOnMemory
 body that loads every turn, plus OnDemandMemory files that load only when a task needs them.
 Every change is lossless and undoable: the originals are backed up first and `undo` puts them
@@ -62,12 +62,12 @@ The same four steps are slash commands: `/mcp__minnimemory__init`, `doctor`, `ap
   folders it is unmeasured. When Claude Code loads its instructions, `loaded` records
   which file it loaded in a local log that `init` can read later.
 - **Also in the bundle, never run by the plugin.** `server/cli.mjs` is the npm package's
-  command line, so it also contains the `install` and `uninstall` commands of the npx
-  route, which run `claude mcp add` and `claude mcp remove` and write the npx form of the
-  hooks into your settings, and a `mcp --profile full` maintainer mode with six more tools
-  (recall, outline, list, audit, plan, compile). The plugin starts the server with `mcp` alone,
-  the four-tool profile above; nothing in the plugin calls the rest. They are there for someone
-  who runs the file by hand.
+  command line without its installer: here `install` and `uninstall` only say that Claude Code
+  manages the plugin, and nothing in the plugin starts another program or reads a credential. It
+  also has a `mcp --profile full` maintainer mode with six more tools (recall, outline, list,
+  audit, plan, compile). The plugin starts the server with `mcp` alone, the four-tool profile
+  above; nothing in the plugin calls the rest. They are there for someone who runs the file by
+  hand. The code is not minified, so every file can be read as it runs.
 - **What "memory" means here.** Your own files on disk: `CLAUDE.md`, the files it imports, and
   the memory folder Claude Code keeps for a project, read only when you point a tool at them.
   The plugin never reads chat history, conversation summaries or uploaded files.
@@ -80,8 +80,9 @@ then "undo the memory compile". That is the whole loop on a file you cannot brea
 
 ## Security reports
 
-Report a vulnerability to MinniMemory@gmail.com or as a GitHub issue on this repository; both
-are read by the maintainer. The plugin makes no network calls, so most reports will be about
+Report a vulnerability to admin@minniai.com or privately on GitHub (this repository's Security
+tab, then "Report a vulnerability"); both are read by the maintainer. Please do not open a public
+issue for a vulnerability. The plugin makes no network calls, so most reports will be about
 what it reads or writes on disk.
 - **What it writes, and where.** Under your Claude config folder (`~/.claude` unless
   `CLAUDE_CONFIG_DIR` says otherwise): `minnimemory/discovery.json` (where your memory loads

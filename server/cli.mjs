@@ -1,22 +1,134 @@
 #!/usr/bin/env node
 /* MinniMemoryMCP (c) 2026 MinniAI. Licensed under the Apache License, Version 2.0, see LICENSE. */
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
-import{$ as tt,$a as Ot,Aa as kt,B as Ie,C as Ae,D as U,E as de,F as Be,Ga as bt,H as Ue,I,Ia as pe,J as le,Ja as Y,K as q,Ka as fe,L as He,La as K,M as Je,Ma as V,N as ue,Na as vt,O as Ge,Qa as $t,R as ze,Ra as me,S as We,Sa as he,T as Xe,Ta as xt,U as qe,Ua as St,V as Ye,Va as Ct,W as Ke,Wa as ye,X as Ve,Xa as Mt,Y as Qe,Ya as Tt,Z as Ze,Za as H,_ as et,_a as ge,aa as ot,ab as Et,b as F,ba as nt,c as Re,d as p,da as N,db as Rt,e as De,eb as Dt,fa as rt,fb as Pt,g as A,ga as st,h as z,ha as it,i as W,ia as at,ib as jt,j as X,ja as dt,jb as Nt,k as Pe,ka as lt,kb as Lt,l as je,la as ut,lb as we,m as ne,n as re,o as se,ob as _t,p as B,q as Ne,qb as ke,r as Le,ra as ct,rb as be,s as ie,sa as pt,sb as ve,t as _e,ta as ft,tb as $e,u as Fe,ua as mt,v as ae,va as ht,wa as yt,xa as ce,ya as gt,za as wt}from"./chunks/chunk-YS44XAV2.mjs";import"./chunks/chunk-TRQ6UTDG.mjs";import{spawnSync as io}from"node:child_process";import b from"node:fs";import Jt from"node:os";import k from"node:path";import{fileURLToPath as ao}from"node:url";import{parseArgs as lo}from"node:util";import Yt from"node:fs";function Kt(t){return t.split(/\r?\n/).map(r=>r.trim()).filter(r=>r!==""&&!r.startsWith("#"))}function Ft(t){let r;try{r=Yt.readFileSync(t,"utf8")}catch{throw new I(`cannot read workload file: ${t}`)}let e=Kt(r);if(e.length===0)throw new I(`workload file has no tasks: ${t}
-  one task description per line, # for comments`);return e}function Q(t){return`${t.onDemandFile}:${t.startLine}`}function Vt(t){return`${t.onDemandFile} > ${t.heading}`}function Qt(t,r){let e=F(t).flatMap(d=>z({name:d.name,file:d.file},Be(r,d.file)));return W(e,new Map(F(t).map(d=>[d.name,d.triggers])))}function It(t,r,e={}){let d=e.root?Qt(t,e.root):void 0,s=d?"section":"file",w=new Set,u=new Map,l=new Map,E=new Map;for(let o of F(t))u.set(o.name,o.tokens),l.set(o.name,o.name),E.set(o.name,o.name);if(d)for(let o of d.units)u.set(Q(o),o.tokens),l.set(Q(o),Vt(o)),E.set(Q(o),o.onDemandFile);let x=[],S=0;r.forEach((o,i)=>{let a=d?Pe(X(d,o)).map(c=>Q(c.unit)):je(t,o).filter(c=>c.score>0).map(c=>c.name);a.length===0&&S++;let f=a.filter(c=>!w.has(c));for(let c of f)w.add(c);let y=[...w].reduce((c,g)=>c+(u.get(g)??0),0);x.push({turn:i+1,task:o,opened:f.map(c=>l.get(c)??c),carried:[...w].map(c=>l.get(c)??c),compiledTokens:t.prefix.after+y,baselineTokens:t.prefix.before})});let C=x.reduce((o,i)=>o+i.compiledTokens,0),h=x.reduce((o,i)=>o+i.baselineTokens,0),M=new Set([...w].map(o=>E.get(o)??o)),L=F(t).map(o=>o.name).filter(o=>M.has(o)),R=[...w].reduce((o,i)=>o+(u.get(i)??0),0),T=t.prefix.after+R,j=t.prefix.before-T,O=h-C,n;return O>=0?(n=x.findIndex((o,i)=>x.slice(0,i+1).reduce((f,y)=>f+y.baselineTokens-y.compiledTokens,0)>=0),n=n>=0?n+1:void 0):j>0&&(n=x.length+Math.ceil(-O/j)),{unit:s,turns:x,baselineTotal:h,compiledTotal:C,saving:O,savingPct:h===0?0:O/h*100,onDemandOpened:L,onDemandNeverOpened:F(t).map(o=>o.name).filter(o=>!M.has(o)),unroutedTurns:S,steadyStatePerTurn:T,steadyStateGainPerTurn:j,breakEvenTurn:n}}function Zt(t,r){return r===0?"0.0%":`${(t/r*100).toFixed(1)}%`}function xe(t){return t>=0?`saves ${p(t)}`:`costs ${p(-t)} more`}function Se(t,r){let e=[""];return e.push(`  exact, over ${p(t.turns)} turns. No workload, no assumptions.`),e.push(""),e.push(`    original memory file      ${p(t.baselinePerTurn).padStart(8)} tokens per turn`),e.push(`    compiled always-loaded    ${p(t.compiledPerTurn).padStart(8)} tokens per turn`),e.push(`    OnDemandMemory, all of it   ${p(t.totalOnDemandTokens).padStart(8)} tokens, on demand`),e.push(""),e.push("    best case, no OnDemandMemory file ever opened"),e.push(`      ${p(t.baselineTotal)} -> ${p(t.bestCaseTotal)} tokens, ${xe(t.bestCaseSaving)} (${Zt(t.bestCaseSaving,t.baselineTotal)})`),e.push(""),e.push("    worst case, every OnDemandMemory file opened on turn 1 and carried"),e.push(`      ${p(t.baselineTotal)} -> ${p(t.worstCaseTotal)} tokens, ${xe(t.worstCaseSaving)}`),e.push(""),e.push(`    break-even: ${p(t.breakEvenCarriedTokens)} tokens of OnDemandMemory can sit in`),e.push("    context from turn 1 to the end and come out even. Past that the compiled"),e.push("    shape costs more than the file it replaced."),e.push(""),e.push(`  tokenizer: ${r}, an offline estimate`),e.push(""),e.join(`
-`)}function At(t,r){let e=[""],d=t.turns.length;if(e.push(`  MODEL, not a measurement. ${p(d)} turns from the workload you supplied.`),e.push(t.unit==="section"?"  routed at section level, as recall() does: a hit carries the section, not the file.":"  routed at file level, as an agent reading a whole file the OnDemandMemory list named would."),e.push(""),e.push(`    memory tokens over the session   ${p(t.baselineTotal)} -> ${p(t.compiledTotal)}`),e.push(`    ${xe(t.saving)}${t.saving>=0?` (${t.savingPct.toFixed(1)}%)`:""}`),e.push(""),t.onDemandOpened.length>0){e.push(`    opened and carried (${t.onDemandOpened.length}):`);for(let s of t.onDemandOpened)e.push(`      ${s}`);e.push("")}if(t.onDemandNeverOpened.length>0){e.push(`    never opened (${t.onDemandNeverOpened.length}) - this is where the saving comes from:`);for(let s of t.onDemandNeverOpened)e.push(`      ${s}`);e.push("")}return e.push("    one more turn, once everything this workload opens is in context:"),e.push(`      ${p(t.steadyStatePerTurn)} vs ${p(t.turns[0]?.baselineTokens??0)} baseline, ${t.steadyStateGainPerTurn>=0?`saves ${p(t.steadyStateGainPerTurn)}`:`costs ${p(-t.steadyStateGainPerTurn)} more`} per turn`),e.push(""),t.saving<0&&t.steadyStateGainPerTurn<=0?(e.push("    this workload never breaks even. The OnDemandMemory files it opens are large enough that"),e.push("    carrying them costs more every turn than the original file did, so a longer"),e.push("    session loses more, not less. Splitting differently, or not compiling this"),e.push("    file at all, is the honest answer here."),e.push("")):t.saving<0&&t.breakEvenTurn!==void 0?(e.push(`    behind by ${p(-t.saving)} at turn ${p(t.turns.length)}, recovering ${p(t.steadyStateGainPerTurn)} per turn:`),e.push(`    breaks even around turn ${p(t.breakEvenTurn)} if nothing further opens.`),e.push("")):t.saving>=0&&t.breakEvenTurn!==void 0&&(e.push(`    ahead from turn ${p(t.breakEvenTurn)} onward.`),e.push("")),t.unroutedTurns>0&&(e.push(`    ${p(t.unroutedTurns)} of ${p(d)} turns matched no OnDemandMemory file at all.`),e.push("    Those turns are cheap here, but a real agent may have needed something and"),e.push("    not been routed to it. Check them before trusting the total."),e.push("")),e.push("  what this number is conditional on:"),e.push("    - your workload being what a real session looks like. It is your file;"),e.push("      the tool cannot tell whether it is representative."),t.unit==="section"?(e.push("    - every section recall() returns being carried for the rest of the session,"),e.push("      up to its token cap per turn. A real agent may widen with outline() or"),e.push("      read the whole file anyway.")):(e.push("    - every OnDemandMemory file whose triggers match being opened in full. A real"),e.push("      agent may read one and stop, or ignore one the list offered.")),e.push("    - memory tokens only. Reasoning, tool results and conversation are excluded"),e.push("      from both sides, so this ratio is not a session bill."),e.push(""),e.push("  For observed usage against a live agent, measure a real multi-turn session with"),e.push("  and without the compile. That is the only path allowed to call a number measured."),e.push(""),e.push(`  tokenizer: ${r}, an offline estimate`),e.push(""),e.join(`
-`)}function Bt(){return["","  No workload given, so only the exact bounds above are available.","","  A session number needs a workload: a file with one task description per line,","  describing what you actually do in this repo.","","    minnimemory bench --workload tasks.txt","","  minnimemory ships no default task list on purpose. A number produced from tasks","  the tool invented for itself would say more about the tool than about your repo.",""].join(`
-`)}import J from"node:fs";import P from"node:path";var eo=800,to=1200,Ut=1024*1024;function oo(t){try{let r=JSON.parse(t);if(r.type!=="user"||r.isMeta===!0||r.message?.role!=="user")return;let e=r.message.content;return typeof e=="string"?e.trim()||void 0:!Array.isArray(e)||e.some(s=>s?.type==="tool_result")?void 0:e.filter(s=>s?.type==="text"&&typeof s.text=="string").map(s=>s.text).join(`
-`).trim()||void 0}catch{return}}function no(t){if(t)try{let r=J.statSync(t).size;for(let e of r>Ut?[r-Ut,0]:[0]){let d=J.openSync(t,"r"),s;try{let u=Buffer.alloc(r-e);J.readSync(d,u,0,u.length,e),s=u.toString("utf8")}finally{J.closeSync(d)}let w=s.split(`
-`);for(let u=w.length-1;u>=(e>0?1:0);u--){let l=oo(w[u]);if(l)return l}}}catch{}}function ro(t,r){if(!r)return;let e=Et(P.resolve(r));if(!e)return;let d=P.resolve(t);if(ae(P.dirname(d))!==ae(P.resolve(e)))return;let s=P.basename(d);if(!(!/\.md$/i.test(s)||/^MEMORY\.md$/i.test(s)))return{root:P.resolve(e),rel:s}}function so(t){if(!t||typeof t!="object")return;let r=t,e=r.file;if(!(r.type!=="text"||!e||typeof e.content!="string"||typeof e.filePath!="string"))return t}function Ht(t){try{if(t.toolName!=="Read"||!t.filePath||!t.sessionId||t.offset!==void 0||t.limit!==void 0)return"";let r=so(t.response);if(!r||r.file.startLine>1)return"";let e=it(t.filePath)??ro(t.filePath,t.cwd);if(!e)return"";let d=J.readFileSync(P.join(e.root,e.rel),"utf8");if(Re(d)<eo)return"";let s=no(t.transcriptPath);if(!s)return"";let w=new Set(A(s)).size,u=Math.min(w,Math.max(2,Math.ceil(w/2))),l=z({name:P.basename(e.rel).replace(/\.md$/i,""),file:e.rel},d),E=X(W(l),s,l.length).map(o=>({...o.unit,score:o.score,matched:o.matched})),x=l.map(o=>new Set(A(o.content))),S=[...new Set(A(s))].filter(o=>{let i=x.filter(a=>a.has(o)).length;return i>0&&i<=Math.floor(l.length/2)});if(S.length===0)return"";let C=[],h=0;for(let o of E){let i=new Set(A(o.content));if(!(o.matched<u||!S.some(a=>i.has(a)))&&!C.some(a=>o.startLine<=a.endLine&&o.endLine>=a.startLine)){if(h+o.tokens>to&&C.length>0)break;C.push(o),h+=o.tokens}}if(C.length===0)return"";C.sort((o,i)=>o.startLine-i.startLine);let M=d.split(/\r?\n/),L=C.map(o=>`--- lines ${o.startLine}-${o.endLine} of ${M.length} ---
-${M.slice(o.startLine-1,o.endLine).join(`
-`)}`),R=l.filter(o=>o.kind==="section"&&o.path.length<=2&&!C.some(i=>o.startLine<=i.endLine&&o.endLine>=i.startLine)),T=[...new Map(R.map(o=>[`${o.startLine}-${o.endLine}`,`${o.path.join(" > ")} (lines ${o.startLine}-${o.endLine})`])).values()],O=`${`minnimemory: this Read shows the ${C.length} section(s) of ${e.rel} that match the current prompt.`+(T.length?` Not shown: ${T.join("; ")}. Read with offset and limit to see one.`:" Read with offset and limit to see the rest.")}
+import {
+  forgetPlaced,
+  parseHookInput,
+  renderDriftNotice,
+  renderHook,
+  renderPollAdvice
+} from "./chunks/chunk-WKVIEMV5.mjs";
+import {
+  RecallDirError,
+  recallDir
+} from "./chunks/chunk-HU5IHSAF.mjs";
+import {
+  preciseReadOutput
+} from "./chunks/chunk-UORE7WUP.mjs";
+import {
+  VERSION,
+  buildPreview,
+  exitCodeFor,
+  renderPreviewJson,
+  renderPreviewText
+} from "./chunks/chunk-IAT55WR6.mjs";
+import {
+  compiledFolders,
+  discoveryRecordPath,
+  followMoves,
+  foreignMemoryFolderNote,
+  readDiscovery,
+  recordedSet,
+  saveDiscovery,
+  saveStart
+} from "./chunks/chunk-4QLJF4H5.mjs";
+import {
+  model,
+  readWorkload,
+  renderBounds,
+  renderModel,
+  renderNoWorkload
+} from "./chunks/chunk-QB7N7WI3.mjs";
+import {
+  McpTargetError,
+  loadManifest,
+  recall
+} from "./chunks/chunk-CNQG75H5.mjs";
+import {
+  DiscoveryError,
+  PolicyError,
+  RULES,
+  applyFolderPlan,
+  applyFolderUndo,
+  backupBeforeForcedUndo,
+  buildClaudeMap,
+  buildCodexMap,
+  claudeMapJson,
+  codexMapJson,
+  codexUserTarget,
+  codexUserTargetNote,
+  currentTraits,
+  detectPhase,
+  discover,
+  hookCapable,
+  keptBackupsNote,
+  keptOnlyMessage,
+  leaveReason,
+  loadPolicy,
+  manifestLost,
+  memoryFolderMap,
+  planFolder,
+  planFolderUndo,
+  planLostManifestUndo,
+  planOldManifestUndo,
+  processRunner,
+  readFolderManifest,
+  readOldManifestVersion,
+  renderClaudeMap,
+  renderCodexMap,
+  renderFolderPlan,
+  resolveReported,
+  runInstall,
+  runUninstall,
+  undoNoBackupMessage,
+  undoRefusal
+} from "./chunks/chunk-H7JIK2UL.mjs";
+import {
+  BenchError,
+  bounds,
+  initCommand,
+  undoCommand
+} from "./chunks/chunk-4SN2PCRW.mjs";
+import {
+  FolderError,
+  planMoves,
+  readLoadLog,
+  readRepoRecord,
+  recordLoad,
+  repoRecordPath,
+  repoRecordedSet
+} from "./chunks/chunk-FUA2HKHZ.mjs";
+import {
+  parseReadHookInput,
+  recordRead
+} from "./chunks/chunk-QS6X4N6G.mjs";
+import {
+  COMPILED_DIR_NAME,
+  MAX_BUDGET,
+  claudeConfigDir,
+  currentHost,
+  detectHost,
+  hostConfigDir,
+  hostLabel,
+  isHostName,
+  setHost
+} from "./chunks/chunk-BW2V7WES.mjs";
+import {
+  isProfileName
+} from "./chunks/chunk-MVOMFGIS.mjs";
+import "./chunks/chunk-LRHYEO76.mjs";
+import "./chunks/chunk-DIXCHENI.mjs";
+import "./chunks/chunk-MBIO7GT5.mjs";
 
-${L.join(`
-
-`)}
-`,n={...r,file:{...r.file,content:O,numLines:O.split(`
-`).length,startLine:1}};return JSON.stringify({hookSpecificOutput:{hookEventName:"PostToolUse",updatedToolOutput:n}})}catch{return""}}var uo=!1,Z=`
-minnimemory ${$e}  the agent memory compiler
+// src/surface/cli.ts
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+var MCP_STASHED = false;
+var USAGE = `
+minnimemory ${VERSION}  the agent memory compiler
 
 usage: the four lifecycle verbs, the CLI and the MCP basic profile share.
 The only difference is who writes: the CLI writes to disk itself, the MCP tools return the
@@ -222,190 +334,905 @@ doctor options
 <folder> is required: a repo, a memory directory, or a single file. With none, minnimemory asks
 for it (in a terminal) or stops and says so. Type . for the current folder. An @import that
 points outside the folder is not read; the report names it.
-`;function co(){let t=["","  rule set",""];for(let r of lt)t.push(`  ${r.id.padEnd(8)}${r.severity.padEnd(6)}${r.title}`);return t.push(""),t.join(`
-`)}function po(t,r){if(t===void 0)return r;if(t==="low"||t==="med"||t==="high")return t;throw new Error(`--fail-on must be one of low, med, high (got "${t}")`)}function Gt(t){return t?t.split(",").map(r=>r.trim()).filter(Boolean):[]}function fo(t,r){return t.matches.length===0?`
-  no match for "${t.query}"
+`;
+function listRules() {
+  const lines = ["", "  rule set", ""];
+  for (const r of RULES) {
+    lines.push(`  ${r.id.padEnd(8)}${r.severity.padEnd(6)}${r.title}`);
+  }
+  lines.push("");
+  return lines.join("\n");
+}
+function parseSeverity(value, fallback) {
+  if (value === void 0) return fallback;
+  if (value === "low" || value === "med" || value === "high") return value;
+  throw new Error(`--fail-on must be one of low, med, high (got "${value}")`);
+}
+function parseIds(value) {
+  if (!value) return [];
+  return value.split(",").map((s) => s.trim()).filter(Boolean);
+}
+function renderRecall(result, headingsOnly) {
+  if (result.matches.length === 0) {
+    return `
+  no match for "${result.query}"
 
-`:r?`${t.matches.map(e=>`${e.onDemandFile} > ${e.path.join(" > ")} (${e.tokens} tokens)`).join(`
-`)}
-`:`${t.matches.map(e=>`## ${e.onDemandFile} > ${e.path.join(" > ")} (lines ${e.startLine}-${e.endLine}, ${e.tokens} tokens, score ${e.score})
+`;
+  }
+  if (headingsOnly) {
+    return `${result.matches.map((m) => `${m.onDemandFile} > ${m.path.join(" > ")} (${m.tokens} tokens)`).join("\n")}
+`;
+  }
+  return `${result.matches.map(
+    (m) => `## ${m.onDemandFile} > ${m.path.join(" > ")} (lines ${m.startLine}-${m.endLine}, ${m.tokens} tokens, score ${m.score})
 
-${e.content}`).join(`
+${m.content}`
+  ).join("\n\n---\n\n")}
+`;
+}
+function defaultCommand(opts) {
+  return opts.isTTY ? "usage" : "serve";
+}
+function parseScope(value) {
+  if (value === void 0 || value === "user") return "user";
+  if (value === "project" || value === "local") return value;
+  throw new Error(`--scope must be one of user, project, local (got "${value}")`);
+}
+var INSTALL_HOSTS = /* @__PURE__ */ new Set(["codex", "cursor", "windsurf", "json"]);
+function noteHookRun(cwd) {
+  try {
+    currentTraits().noteHookRan(cwd);
+  } catch {
+  }
+}
+function parseHost(value) {
+  if (value === void 0) return void 0;
+  if (INSTALL_HOSTS.has(value)) return value;
+  throw new Error(`--host must be one of codex, cursor, windsurf, json (got "${value}")`);
+}
+function parseBudget(value) {
+  if (value === void 0) return void 0;
+  const n = Number(value);
+  if (!Number.isInteger(n) || n <= 0 || n > MAX_BUDGET) throw new Error(`--budget must be a whole number of tokens from 1 to ${MAX_BUDGET.toLocaleString("en-US")} (got "${value}")`);
+  return Math.floor(n);
+}
+function runMcpCommand(target, values) {
+  let root;
+  try {
+    root = path.resolve(target);
+    if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) {
+      throw new McpTargetError(`not a directory: ${root}`);
+    }
+  } catch (err) {
+    if (err instanceof McpTargetError) {
+      process.stderr.write(`
+  error: ${err.message}
 
----
+`);
+      return 2;
+    }
+    process.stderr.write(`
+  unexpected error: ${err.stack ?? String(err)}
 
-`)}
-`}function mo(t){return t.isTTY?"usage":"serve"}function zt(){return(t,r)=>{let e=process.platform==="win32",d=io(t,e?Qe(r):r,{encoding:"utf8",shell:e});return{code:d.status,stdout:d.stdout??"",stderr:d.stderr??"",error:d.error}}}function ho(t){if(t===void 0||t==="user")return"user";if(t==="project"||t==="local")return t;throw new Error(`--scope must be one of user, project, local (got "${t}")`)}var yo=new Set(["codex","cursor","windsurf","json"]);function go(t){try{N().noteHookRan(t)}catch{}}function Wt(t){if(t!==void 0){if(yo.has(t))return t;throw new Error(`--host must be one of codex, cursor, windsurf, json (got "${t}")`)}}function Xt(t){if(t===void 0)return;let r=Number(t);if(!Number.isInteger(r)||r<=0||r>ne)throw new Error(`--budget must be a whole number of tokens from 1 to ${ne.toLocaleString("en-US")} (got "${t}")`);return Math.floor(r)}function wo(t,r){let e;try{if(e=k.resolve(t),!b.existsSync(e)||!b.statSync(e).isDirectory())throw new U(`not a directory: ${e}`)}catch(s){return s instanceof U?(process.stderr.write(`
-  error: ${s.message}
+`);
+    return 2;
+  }
+  const profileName = values.profile ?? "basic";
+  if (profileName !== "basic" && profileName !== "full") {
+    process.stderr.write(`
+  error: --profile must be one of basic, full (got "${profileName}")
 
-`),2):(process.stderr.write(`
-  unexpected error: ${s.stack??String(s)}
+`);
+    return 2;
+  }
+  void (async () => {
+    const [{ StdioServerTransport }, { createMcpServer }] = await Promise.all([
+      import("./chunks/stdio-QECGV42X.mjs"),
+      import("./chunks/mcpServer-YQXAILAP.mjs")
+    ]);
+    const server = createMcpServer(root, {
+      profile: profileName,
+      allowWrite: values["allow-write"] === true,
+      host: currentHost()
+    });
+    await server.connect(new StdioServerTransport());
+  })().catch((err) => {
+    process.stderr.write(`
+  mcp server failed: ${err.message ?? String(err)}
+`);
+    process.exitCode = 1;
+  });
+  return 0;
+}
+function uninstallNotes() {
+  const folders = compiledFolders();
+  const lines = [];
+  if (folders.length > 0) {
+    lines.push("still compiled (they keep working without minnimemory; to put the originals back, undo each one):");
+    for (const d of folders) lines.push(`  ${undoCommand(d)}`);
+  }
+  const keptLogs = currentTraits().logsLoadsAndUsage ? "the load log, the usage log, " : "";
+  lines.push(`kept: ${path.dirname(discoveryRecordPath())} (init records, ${keptLogs}undo backups); delete it yourself once you have checked undo-backups/.`);
+  lines.push(`restart ${hostLabel()}.`);
+  return lines.join("\n");
+}
+var FOLDER_COMMANDS = /* @__PURE__ */ new Set(["init", "doctor", "apply", "undo", "bench"]);
+function doctorMayRun(target) {
+  if (readDiscovery(process.cwd())) return true;
+  const dir = folderOf(target);
+  return detectPhase(dir) === "compiled" || readFolderManifest(dir) !== void 0 || readRepoRecord(dir) !== void 0;
+}
+function folderOf(target) {
+  const abs = path.resolve(target);
+  return fs.existsSync(abs) && fs.statSync(abs).isFile() ? path.dirname(abs) : abs;
+}
+function repoRecordInUse(target) {
+  if (readDiscovery(process.cwd()) || readDiscovery(target)) return void 0;
+  const dir = folderOf(target);
+  return readRepoRecord(dir) ? repoRecordPath(dir) : void 0;
+}
+function askForFolder(command) {
+  const usage = `minnimemory ${command} <folder>`;
+  if (process.stdin.isTTY !== true) {
+    process.stderr.write(`
+  error: name the folder to read: ${usage} (type . for the current folder)
 
-`),2)}let d=r.profile??"basic";return d!=="basic"&&d!=="full"?(process.stderr.write(`
-  error: --profile must be one of basic, full (got "${d}")
+`);
+    return void 0;
+  }
+  process.stdout.write(`
+  Which folder should minnimemory ${command} read? Only that folder and the folders below it are read.
+  folder: `);
+  const answer = readLineSync().trim();
+  if (answer === "") {
+    process.stderr.write(`
+  error: no folder given; run ${usage}
 
-`),2):((async()=>{let[{StdioServerTransport:s},{createMcpServer:w}]=await Promise.all([import("./chunks/stdio-JTVU26MK.mjs"),import("./chunks/mcpServer-QUTDNWBA.mjs")]);await w(e,{profile:d,allowWrite:r["allow-write"]===!0,host:Ne()}).connect(new s)})().catch(s=>{process.stderr.write(`
-  mcp server failed: ${s.message??String(s)}
-`),process.exitCode=1}),0)}function ko(){let t=Tt(),r=[];if(t.length>0){r.push("still compiled (they keep working without minnimemory; to put the originals back, undo each one):");for(let d of t)r.push(`  ${Ie(d)}`)}let e=N().logsLoadsAndUsage?"the load log, the usage log, ":"";return r.push(`kept: ${k.dirname(St())} (init records, ${e}undo backups); delete it yourself once you have checked undo-backups/.`),r.push(`restart ${ie()}.`),r.join(`
-`)}var bo=new Set(["init","doctor","apply","undo","bench"]);function vo(t){if(H(process.cwd()))return!0;let r=Ce(t);return fe(r)==="compiled"||he(r)!==void 0||ue(r)!==void 0}function Ce(t){let r=k.resolve(t);return b.existsSync(r)&&b.statSync(r).isFile()?k.dirname(r):r}function $o(t){if(H(process.cwd())||H(t))return;let r=Ce(t);return ue(r)?Je(r):void 0}function xo(t){let r=`minnimemory ${t} <folder>`;if(process.stdin.isTTY!==!0){process.stderr.write(`
-  error: name the folder to read: ${r} (type . for the current folder)
+`);
+    return void 0;
+  }
+  return answer;
+}
+function readLineSync() {
+  const byte = Buffer.alloc(1);
+  let line = "";
+  for (; ; ) {
+    let n;
+    try {
+      n = fs.readSync(0, byte, 0, 1, null);
+    } catch {
+      break;
+    }
+    if (n === 0) break;
+    const c = byte.toString("utf8");
+    if (c === "\n") break;
+    if (c !== "\r") line += c;
+  }
+  return line;
+}
+function main(argv) {
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args: argv,
+      allowPositionals: true,
+      strict: true,
+      options: {
+        json: { type: "boolean", default: false },
+        write: { type: "boolean", default: false },
+        force: { type: "boolean", default: false },
+        update: { type: "boolean", default: false },
+        "allow-secrets": { type: "boolean", default: false },
+        "episodic-json": { type: "boolean", default: false },
+        "allow-write": { type: "boolean", default: false },
+        "follow-external-imports": { type: "boolean", default: false },
+        "include-auto-memory": { type: "boolean", default: false },
+        scope: { type: "string" },
+        "dry-run": { type: "boolean", default: false },
+        "auto-memory": { type: "boolean", default: false },
+        hook: { type: "boolean", default: false },
+        "no-hook": { type: "boolean", default: false },
+        "precise-reads": { type: "boolean", default: false },
+        precise: { type: "boolean", default: false },
+        remove: { type: "boolean", default: false },
+        host: { type: "string" },
+        "host-file": { type: "string", multiple: true },
+        loaded: { type: "string", multiple: true },
+        "memory-dir": { type: "string" },
+        "from-log": { type: "boolean", default: false },
+        "only-this-folder": { type: "boolean", default: false },
+        turns: { type: "string" },
+        workload: { type: "string" },
+        "whole-files": { type: "boolean", default: false },
+        "max-tokens": { type: "string" },
+        headings: { type: "boolean", default: false },
+        dir: { type: "string" },
+        profile: { type: "string" },
+        plan: { type: "string" },
+        ci: { type: "boolean", default: false },
+        rules: { type: "boolean", default: false },
+        map: { type: "boolean", default: false },
+        diff: { type: "string" },
+        "fail-on": { type: "string" },
+        budget: { type: "string" },
+        policy: { type: "string" },
+        only: { type: "string" },
+        ignore: { type: "string" },
+        help: { type: "boolean", short: "h", default: false },
+        version: { type: "boolean", short: "v", default: false }
+      }
+    });
+  } catch (err) {
+    const message = err.message;
+    const hint = /argument is ambiguous/.test(message) ? "\n  (a value that starts with '-' must be written as --option=value; --budget must be positive anyway)" : "";
+    process.stderr.write(`
+  error: ${message}${hint}
+${USAGE}`);
+    return 2;
+  }
+  const { values, positionals } = parsed;
+  if (values.help) {
+    process.stdout.write(USAGE);
+    return 0;
+  }
+  if (values.version) {
+    process.stdout.write(`${VERSION}
+`);
+    return 0;
+  }
+  if (values.rules) {
+    process.stdout.write(listRules());
+    return 0;
+  }
+  let command;
+  if (positionals[0] === void 0) {
+    if (defaultCommand({ isTTY: process.stdin.isTTY === true }) === "usage") {
+      process.stdout.write(USAGE);
+      return 0;
+    }
+    command = "mcp";
+  } else {
+    command = positionals[0];
+  }
+  const retired = ["include-auto-memory", "follow-external-imports", "auto-memory"].filter((f) => values[f] === true);
+  if (retired.length > 0) {
+    process.stderr.write(`  note: ${retired.map((f) => `--${f}`).join(", ")} no longer does anything: minnimemory reads only the folder you name
+`);
+  }
+  let named = positionals[1] === void 0 ? void 0 : /^~($|[\\/])/.test(positionals[1]) ? resolveReported(positionals[1]) : positionals[1];
+  if (named === void 0 && typeof values["memory-dir"] === "string") named = values["memory-dir"];
+  if (named === void 0 && ["doctor", "apply", "undo"].includes(command)) {
+    const rec = readDiscovery(process.cwd());
+    if (rec) named = rec.target ?? rec.memoryDir ?? rec.project;
+  }
+  if (named === void 0 && FOLDER_COMMANDS.has(command)) {
+    named = askForFolder(command);
+    if (named === void 0) return 2;
+  }
+  let target = named ?? ".";
+  if (command !== "install" && command !== "uninstall") {
+    if (values.host !== void 0) {
+      if (!isHostName(values.host)) {
+        process.stderr.write(`
+  error: --host must be claude or codex for ${command} (got "${values.host}")
 
-`);return}process.stdout.write(`
-  Which folder should minnimemory ${t} read? Only that folder and the folders below it are read.
-  folder: `);let e=So().trim();if(e===""){process.stderr.write(`
-  error: no folder given; run ${r}
-
-`);return}return e}function So(){let t=Buffer.alloc(1),r="";for(;;){let e;try{e=b.readSync(0,t,0,1,null)}catch{break}if(e===0)break;let d=t.toString("utf8");if(d===`
-`)break;d!=="\r"&&(r+=d)}return r}function Co(t){let r;try{r=lo({args:t,allowPositionals:!0,strict:!0,options:{json:{type:"boolean",default:!1},write:{type:"boolean",default:!1},force:{type:"boolean",default:!1},update:{type:"boolean",default:!1},"allow-secrets":{type:"boolean",default:!1},"episodic-json":{type:"boolean",default:!1},"allow-write":{type:"boolean",default:!1},"follow-external-imports":{type:"boolean",default:!1},"include-auto-memory":{type:"boolean",default:!1},scope:{type:"string"},"dry-run":{type:"boolean",default:!1},"auto-memory":{type:"boolean",default:!1},hook:{type:"boolean",default:!1},"no-hook":{type:"boolean",default:!1},"precise-reads":{type:"boolean",default:!1},precise:{type:"boolean",default:!1},remove:{type:"boolean",default:!1},host:{type:"string"},"host-file":{type:"string",multiple:!0},loaded:{type:"string",multiple:!0},"memory-dir":{type:"string"},"from-log":{type:"boolean",default:!1},"only-this-folder":{type:"boolean",default:!1},turns:{type:"string"},workload:{type:"string"},"whole-files":{type:"boolean",default:!1},"max-tokens":{type:"string"},headings:{type:"boolean",default:!1},dir:{type:"string"},profile:{type:"string"},plan:{type:"string"},ci:{type:"boolean",default:!1},rules:{type:"boolean",default:!1},map:{type:"boolean",default:!1},diff:{type:"string"},"fail-on":{type:"string"},budget:{type:"string"},policy:{type:"string"},only:{type:"string"},ignore:{type:"string"},help:{type:"boolean",short:"h",default:!1},version:{type:"boolean",short:"v",default:!1}}})}catch(n){let o=n.message,i=/argument is ambiguous/.test(o)?`
-  (a value that starts with '-' must be written as --option=value; --budget must be positive anyway)`:"";return process.stderr.write(`
-  error: ${o}${i}
-${Z}`),2}let{values:e,positionals:d}=r;if(e.help)return process.stdout.write(Z),0;if(e.version)return process.stdout.write(`${$e}
-`),0;if(e.rules)return process.stdout.write(co()),0;let s;if(d[0]===void 0){if(mo({isTTY:process.stdin.isTTY===!0})==="usage")return process.stdout.write(Z),0;s="mcp"}else s=d[0];let w=["include-auto-memory","follow-external-imports","auto-memory"].filter(n=>e[n]===!0);w.length>0&&process.stderr.write(`  note: ${w.map(n=>`--${n}`).join(", ")} no longer does anything: minnimemory reads only the folder you name
-`);let u=d[1]===void 0?void 0:/^~($|[\\/])/.test(d[1])?K(d[1]):d[1];if(u===void 0&&typeof e["memory-dir"]=="string"&&(u=e["memory-dir"]),u===void 0&&["doctor","apply","undo"].includes(s)){let n=H(process.cwd());n&&(u=n.target??n.memoryDir??n.project)}if(u===void 0&&bo.has(s)&&(u=xo(s),u===void 0))return 2;let l=u??".";if(s!=="install"&&s!=="uninstall")if(e.host!==void 0){if(!se(e.host))return process.stderr.write(`
-  error: --host must be claude or codex for ${s} (got "${e.host}")
-
-`),2;B(e.host)}else["init","doctor","apply","undo","mcp"].includes(s)?B(_e({env:process.env,home:Jt.homedir(),cwd:process.cwd()})):B("claude");if(e.policy!==void 0&&s!=="doctor")return process.stderr.write(`
+`);
+        return 2;
+      }
+      setHost(values.host);
+    } else if (["init", "doctor", "apply", "undo", "mcp"].includes(command)) {
+      setHost(detectHost({ env: process.env, home: os.homedir(), cwd: process.cwd() }));
+    } else setHost("claude");
+  }
+  if (values.policy !== void 0 && command !== "doctor") {
+    process.stderr.write(`
   error: --policy is a doctor option: \`minnimemory doctor <folder> --policy <file>\`
 
-`),2;if(e.diff!==void 0&&e.diff!=="summary"&&e.diff!=="full")return process.stderr.write(`
-  error: --diff takes summary or full, not "${e.diff}"
+`);
+    return 2;
+  }
+  if (values.diff !== void 0 && values.diff !== "summary" && values.diff !== "full") {
+    process.stderr.write(`
+  error: --diff takes summary or full, not "${values.diff}"
 
-`),2;let E=e.diff,x=[...e.loaded??[],...e["host-file"]??[]].map(n=>K(n));if(e["from-log"]===!0){let n=ze(process.cwd());if(!n)return process.stderr.write(`
+`);
+    return 2;
+  }
+  const diffMode = values.diff;
+  const reportedFiles = [...values.loaded ?? [], ...values["host-file"] ?? []].map((f) => resolveReported(f));
+  if (values["from-log"] === true) {
+    const log = readLoadLog(process.cwd());
+    if (!log) {
+      process.stderr.write(`
   error: no load log for ${process.cwd()}: open Claude Code in this folder once (install adds the hook that writes it), then run this again
 
-`),2;for(let o of Object.keys(n.files))/\.md$/i.test(o)&&b.existsSync(o)&&x.push(k.resolve(o))}let S=typeof e["memory-dir"]=="string"?K(e["memory-dir"]):void 0;if(S&&N().generatedByHost(S))return process.stderr.write(`
-  error: ${S.split(k.sep).join("/")} is Codex's own memories folder: Codex generates and rewrites it, so minnimemory lists it in the map and never compiles it. Run init on the project; Codex's AGENTS.md files are what it works on.
+`);
+      return 2;
+    }
+    for (const f of Object.keys(log.files)) if (/\.md$/i.test(f) && fs.existsSync(f)) reportedFiles.push(path.resolve(f));
+  }
+  const memoryDirFlag = typeof values["memory-dir"] === "string" ? resolveReported(values["memory-dir"]) : void 0;
+  if (memoryDirFlag && currentTraits().generatedByHost(memoryDirFlag)) {
+    process.stderr.write(
+      `
+  error: ${memoryDirFlag.split(path.sep).join("/")} is Codex's own memories folder: Codex generates and rewrites it, so minnimemory lists it in the map and never compiles it. Run init on the project; Codex's AGENTS.md files are what it works on.
 
-`),2;let h=x.length>0||S!==void 0||e["only-this-folder"]===!0?{files:[...new Set(x)],...S?{memoryDir:S}:{},source:e["from-log"]===!0&&(e.loaded??[]).length===0?"log":"terminal",...e["only-this-folder"]===!0?{onlyThisFolder:!0}:{}}:void 0,M=h||!["doctor","apply"].includes(s)?void 0:$o(l),L=h?void 0:ge(process.cwd())??ge(l)??(M?Ge(Ce(l)):void 0);M&&process.stderr.write(`  note: this machine has no init record for this project, so ${s} uses the one in the repo: ${k.relative(process.cwd(),M).split(k.sep).join("/")||M}
-`);let R={cwd:process.cwd(),...h?{reported:h}:L?{reported:L}:{}},T,j;if(["init","doctor","apply","undo"].includes(s)){let n=vt(l,{reported:h});n&&(T=$t(l,n),j=k.resolve(l),l=n.dir,u=n.dir,s!=="init"&&e.json!==!0&&process.stdout.write(`
-  ${T}
-`))}if(s==="install"||s==="uninstall"){let n;try{n={write:e.write===!0,scope:ho(e.scope),dryRun:e["dry-run"]===!0,force:e.force===!0,host:Wt(e.host),hook:e["no-hook"]!==!0&&Ve(Wt(e.host)),preciseReads:e["precise-reads"]===!0,cliPath:process.argv[1]?Mo(process.argv[1]):void 0}}catch(c){return process.stderr.write(`
-  error: ${c.message}
+`
+    );
+    return 2;
+  }
+  const anyReport = reportedFiles.length > 0 || memoryDirFlag !== void 0;
+  const freshReport = anyReport || values["only-this-folder"] === true ? { files: [...new Set(reportedFiles)], ...memoryDirFlag ? { memoryDir: memoryDirFlag } : {}, source: values["from-log"] === true && (values.loaded ?? []).length === 0 ? "log" : "terminal", ...values["only-this-folder"] === true ? { onlyThisFolder: true } : {} } : void 0;
+  const fromRepo = freshReport || !["doctor", "apply"].includes(command) ? void 0 : repoRecordInUse(target);
+  const recorded = freshReport ? void 0 : recordedSet(process.cwd()) ?? recordedSet(target) ?? (fromRepo ? repoRecordedSet(folderOf(target)) : void 0);
+  if (fromRepo) {
+    process.stderr.write(`  note: this machine has no init record for this project, so ${command} uses the one in the repo: ${path.relative(process.cwd(), fromRepo).split(path.sep).join("/") || fromRepo}
+`);
+  }
+  const discoverOptions = {
+    cwd: process.cwd(),
+    ...freshReport ? { reported: freshReport } : recorded ? { reported: recorded } : {}
+  };
+  let userTargetNote;
+  let mapFolder;
+  if (["init", "doctor", "apply", "undo"].includes(command)) {
+    const userTarget = codexUserTarget(target, { reported: freshReport });
+    if (userTarget) {
+      userTargetNote = codexUserTargetNote(target, userTarget);
+      mapFolder = path.resolve(target);
+      target = userTarget.dir;
+      named = userTarget.dir;
+      if (command !== "init" && values.json !== true) process.stdout.write(`
+  ${userTargetNote}
+`);
+    }
+  }
+  if (command === "install" || command === "uninstall") {
+    let options;
+    try {
+      options = {
+        write: values.write === true,
+        scope: parseScope(values.scope),
+        dryRun: values["dry-run"] === true,
+        force: values.force === true,
+        host: parseHost(values.host),
+        // The hooks are on by default (DESIGN.md 6.12, decision 3); --no-hook opts out. Only
+        // Claude Code (no --host) and Codex have hooks the tool knows; the JSON-only hosts
+        // (cursor, windsurf, json) get no hook, so the default avoids runInstall's refusal there.
+        hook: values["no-hook"] !== true && hookCapable(parseHost(values.host)),
+        preciseReads: values["precise-reads"] === true,
+        // The hook calls this very CLI by path (driftHookCommand); under npx that is the cached
+        // package, under a checkout it is dist/surface/cli.js.
+        cliPath: process.argv[1] ? realOrResolved(process.argv[1]) : void 0
+      };
+    } catch (err) {
+      process.stderr.write(`
+  error: ${err.message}
 
-`),2}let o={home:Jt.homedir(),platform:process.platform,cwd:process.cwd(),configDir:Fe(),codexConfigDir:Le("codex"),...process.env.CODEX_HOME?{codexHome:process.env.CODEX_HOME}:{}},i=s==="uninstall"||e.remove===!0,a=i?n.host:void 0;se(a)&&B(a);let f=i?Ze(n,o,zt()):et(n,o,zt()),y=f.exitCode===0?process.stdout:process.stderr;return y.write(`
-${f.output}
-`),i&&y.write(`${ko()}
+`);
+      return 2;
+    }
+    const env = { home: os.homedir(), platform: process.platform, cwd: process.cwd(), configDir: claudeConfigDir(), codexConfigDir: hostConfigDir("codex"), ...process.env.CODEX_HOME ? { codexHome: process.env.CODEX_HOME } : {} };
+    const removing = command === "uninstall" || values.remove === true;
+    const pinned = removing ? options.host : void 0;
+    if (isHostName(pinned)) setHost(pinned);
+    const result = removing ? runUninstall(options, env, processRunner()) : runInstall(options, env, processRunner());
+    const stream = result.exitCode === 0 ? process.stdout : process.stderr;
+    stream.write(`
+${result.output}
+`);
+    if (removing) stream.write(`${uninstallNotes()}
 
-`),f.exitCode}if(s==="init"||s==="apply"){if(s==="init"&&(e.write===!0||e.update===!0))return process.stderr.write(`
+`);
+    return result.exitCode;
+  }
+  if (command === "init" || command === "apply") {
+    if (command === "init" && (values.write === true || values.update === true)) {
+      process.stderr.write(`
   error: init never writes; use apply
 
-`),2;let n=e.profile??"auto";if(n!=="auto"&&!De(n))return process.stderr.write(`
-  error: --profile must be one of auto, none, routing, output, full (got "${n}")
+`);
+      return 2;
+    }
+    const profileName = values.profile ?? "auto";
+    if (profileName !== "auto" && !isProfileName(profileName)) {
+      process.stderr.write(`
+  error: --profile must be one of auto, none, routing, output, full (got "${profileName}")
 
-`),2;let o;try{o=Xt(e.budget)}catch(g){return process.stderr.write(`
-  error: ${g.message}
+`);
+      return 2;
+    }
+    let budget;
+    try {
+      budget = parseBudget(values.budget);
+    } catch (err) {
+      process.stderr.write(`
+  error: ${err.message}
 
-`),2}let i=s==="apply",a=n==="auto"?void 0:n,f=e["episodic-json"]===!0,y=[...N().commandFlags,...a?[`--profile ${a}`]:[],...f?["--episodic-json"]:[],...e["only-this-folder"]===!0?["--only-this-folder"]:[]],c={budget:o,force:e.force===!0,profileName:a,episodicJson:f,discover:R};try{if(!i){let m=b.existsSync(l)&&b.statSync(l).isFile()?k.dirname(k.resolve(l)):k.resolve(l),$;try{let _=V(l,R);_.shape==="memory-dir"&&($=_)}catch{$=void 0}let D=!$&&N().chainLoaded?tt(process.cwd(),{projectRoot:j??m}):void 0,te=D?void 0:$?Ye($):Xe(m,{machine:!1,projectRoot:m}),Me=D?ot(D):Ke(te),qt=()=>D?nt(D):qe(te);if(e.map===!0)return process.stdout.write(e.json?`${JSON.stringify(D??te,null,2)}
-`:Me),0;e.json||process.stdout.write(Me),T&&!e.json&&process.stdout.write(`  ${T}
+`);
+      return 2;
+    }
+    const write = command === "apply";
+    const explicitProfile = profileName === "auto" ? void 0 : profileName;
+    const episodicJson = values["episodic-json"] === true;
+    const cliFlags = [...currentTraits().commandFlags, ...explicitProfile ? [`--profile ${explicitProfile}`] : [], ...episodicJson ? ["--episodic-json"] : [], ...values["only-this-folder"] === true ? ["--only-this-folder"] : []];
+    const previewOptions2 = {
+      budget,
+      force: values.force === true,
+      profileName: explicitProfile,
+      episodicJson,
+      discover: discoverOptions
+    };
+    try {
+      if (!write) {
+        const mapDir = fs.existsSync(target) && fs.statSync(target).isFile() ? path.dirname(path.resolve(target)) : path.resolve(target);
+        let folderWs;
+        try {
+          const ws = discover(target, discoverOptions);
+          if (ws.shape === "memory-dir") folderWs = ws;
+        } catch {
+          folderWs = void 0;
+        }
+        const codexMap = !folderWs && currentTraits().chainLoaded ? buildCodexMap(process.cwd(), { projectRoot: mapFolder ?? mapDir }) : void 0;
+        const map = codexMap ? void 0 : folderWs ? memoryFolderMap(folderWs) : buildClaudeMap(mapDir, { machine: false, projectRoot: mapDir });
+        const mapText = codexMap ? renderCodexMap(codexMap) : renderClaudeMap(map);
+        const mapJson = () => codexMap ? codexMapJson(codexMap) : claudeMapJson(map);
+        if (values.map === true) {
+          process.stdout.write(values.json ? `${JSON.stringify(codexMap ?? map, null, 2)}
+` : mapText);
+          return 0;
+        }
+        if (!values.json) process.stdout.write(mapText);
+        if (userTargetNote && !values.json) process.stdout.write(`  ${userTargetNote}
 
-`);let G=ke(l,c);if(e.json){let _=JSON.parse(ve(G,u,y));process.stdout.write(`${JSON.stringify({map:qt(),..._},null,2)}
-`)}else process.stdout.write(be(G,{color:!1,ci:e.ci===!0,target:u,flags:y,diff:E}));let oe=G.workspace.folderRoot??k.resolve(l),Te=G.workspace.claudeMemoryFolder?oe:void 0,Oe=Ct(process.cwd(),h?{...h,...h.memoryDir??Te?{memoryDir:h.memoryDir??Te}:{}}:void 0,oe);!h&&D&&Ot(process.cwd(),D.chain.map(_=>_.abs)),h&&!e.json&&process.stdout.write(Oe?`  saved what ${ie()} loads here for apply, doctor and undo: ${Oe}
+`);
+        const preview = buildPreview(target, previewOptions2);
+        if (values.json) {
+          const json = JSON.parse(renderPreviewJson(preview, named, cliFlags));
+          process.stdout.write(`${JSON.stringify({ map: mapJson(), ...json }, null, 2)}
+`);
+        } else process.stdout.write(renderPreviewText(preview, { color: false, ci: values.ci === true, target: named, flags: cliFlags, diff: diffMode }));
+        const folder = preview.workspace.folderRoot ?? path.resolve(target);
+        const asMemory = preview.workspace.claudeMemoryFolder ? folder : void 0;
+        const where = saveDiscovery(process.cwd(), freshReport ? { ...freshReport, ...freshReport.memoryDir ?? asMemory ? { memoryDir: freshReport.memoryDir ?? asMemory } : {} } : void 0, folder);
+        if (!freshReport && codexMap) saveStart(process.cwd(), codexMap.chain.map((c) => c.abs));
+        if (freshReport && !values.json) process.stdout.write(where ? `  saved what ${hostLabel()} loads here for apply, doctor and undo: ${where}
 
-`:`  could not save the locations; pass them again to apply
+` : "  could not save the locations; pass them again to apply\n\n");
+        const foreign = foreignMemoryFolderNote(process.cwd(), folder);
+        if (foreign) process.stderr.write(`  ${foreign}
 
-`);let Ee=Mt(process.cwd(),oe);return Ee&&process.stderr.write(`  ${Ee}
-
-`),0}let g=V(l,R);if(g.shape==="memory-dir"&&!g.reported)return process.stderr.write(`
+`);
+        return 0;
+      }
+      const workspace = discover(target, discoverOptions);
+      if (workspace.shape === "memory-dir" && !workspace.reported) {
+        process.stderr.write(
+          `
   error: apply refused: nothing reported the files Claude Code loads, so an import of this folder's files from outside it could break. Run from Claude Code (the agent passes them), or add --from-log (Claude Code's own load log for this folder), or --loaded <path> for each file. If nothing outside this folder loads it, pass --only-this-folder. Nothing was changed.
 
-`),2;let v=kt(g,{budget:o??g.manifest?.budget,profileName:a,episodicJson:f,sortAnyway:e.force===!0});if(e.plan!==void 0&&v.plan!==e.plan)return process.stderr.write(`
-  error: the plan on disk no longer matches --plan ${e.plan} (now ${v.plan}); run doctor again
+`
+        );
+        return 2;
+      }
+      const plan = planFolder(workspace, { budget: budget ?? workspace.manifest?.budget, profileName: explicitProfile, episodicJson, sortAnyway: values.force === true });
+      if (values.plan !== void 0 && plan.plan !== values.plan) {
+        process.stderr.write(
+          `
+  error: the plan on disk no longer matches --plan ${values.plan} (now ${plan.plan}); run doctor again
 
-`),2;if(v.verdict==="nothing")return process.stdout.write(pe(v,{write:!0})),0;if(v.verdict==="leave"&&e.force!==!0)return process.stderr.write(`
-  error: ${bt(v)} (${v.before} -> ${v.after} tokens; break-even ${v.bounds.breakEvenCarriedTokens} tokens of OnDemandMemory open all session)
+`
+        );
+        return 2;
+      }
+      if (plan.verdict === "nothing") {
+        process.stdout.write(renderFolderPlan(plan, { write: true }));
+        return 0;
+      }
+      if (plan.verdict === "leave" && values.force !== true) {
+        process.stderr.write(
+          `
+  error: ${leaveReason(plan)} (${plan.before} -> ${plan.after} tokens; break-even ${plan.bounds.breakEvenCarriedTokens} tokens of OnDemandMemory open all session)
   Pass --force to write it anyway.
 
-`),2;let ee=pe(v,{write:!0,target:u});return ut(v,{allowSecrets:e["allow-secrets"]===!0}),ye(He(v)),process.stdout.write(ee),0}catch(g){return g instanceof Y||g instanceof q?(process.stderr.write(`
-  error: ${g.message}
+`
+        );
+        return 2;
+      }
+      const report = renderFolderPlan(plan, { write: true, target: named });
+      applyFolderPlan(plan, { allowSecrets: values["allow-secrets"] === true });
+      followMoves(planMoves(plan));
+      process.stdout.write(report);
+      return 0;
+    } catch (err) {
+      if (err instanceof DiscoveryError || err instanceof FolderError) {
+        process.stderr.write(`
+  error: ${err.message}
 
-`),2):(process.stderr.write(`
-  unexpected error: ${g.stack??String(g)}
+`);
+        return 2;
+      }
+      process.stderr.write(`
+  unexpected error: ${err.stack ?? String(err)}
 
-`),2)}}if(s==="undo")try{let n;try{n=V(l).folderRoot}catch(m){if(!(m instanceof Y))throw m}if(!n)return process.stdout.write(`
-  nothing to undo
+`);
+      return 2;
+    }
+  }
+  if (command === "undo") {
+    try {
+      let folderRoot;
+      try {
+        const ws = discover(target);
+        folderRoot = ws.folderRoot;
+      } catch (err) {
+        if (!(err instanceof DiscoveryError)) throw err;
+      }
+      if (!folderRoot) {
+        process.stdout.write("\n  nothing to undo\n\n");
+        return 0;
+      }
+      const currentManifest = readFolderManifest(folderRoot);
+      const oldVersion = currentManifest ? void 0 : readOldManifestVersion(folderRoot);
+      const outcome = oldVersion ? planOldManifestUndo(folderRoot, oldVersion) : !currentManifest && manifestLost(folderRoot) ? planLostManifestUndo(folderRoot) : planFolderUndo(folderRoot, currentManifest);
+      if (outcome.kind === "none") {
+        if (!currentManifest && manifestLost(folderRoot)) {
+          process.stderr.write(`
+  error: ${undoNoBackupMessage(folderRoot)}
 
-`),0;let o=he(n),i=o?void 0:xt(n),a=i?wt(n,i):!o&&me(n)?ht(n):mt(n,o);if(a.kind==="none")return!o&&me(n)?(process.stderr.write(`
-  error: ${ct(n)}
+`);
+          return 2;
+        }
+        process.stdout.write("\n  nothing to undo\n\n");
+        return 0;
+      }
+      if (outcome.kind === "kept-only") {
+        process.stderr.write(`
+  error: undo has nothing left to restore here: ${keptOnlyMessage(outcome.kept)}
 
-`),2):(process.stdout.write(`
-  nothing to undo
-
-`),0);if(a.kind==="kept-only")return process.stderr.write(`
-  error: undo has nothing left to restore here: ${yt(a.kept)}
-
-`),2;if(a.kind==="missing-original")return process.stderr.write(`
-  error: no original copy under ${re}/original/ for: ${a.files.join(", ")}.
+`);
+        return 2;
+      }
+      if (outcome.kind === "missing-original") {
+        process.stderr.write(
+          `
+  error: no original copy under ${COMPILED_DIR_NAME}/original/ for: ${outcome.files.join(", ")}.
   Backups stay on the machine that ran apply (they are gitignored), and a clone that re-applied backs up the compiled file, not the original; on a clone, the way back is git history.
 
-`),2;let f=pt(a.plan);if(f&&e.force!==!0)return process.stderr.write(`
-  error: ${f}
+`
+        );
+        return 2;
+      }
+      const refusal = undoRefusal(outcome.plan);
+      if (refusal && values.force !== true) {
+        process.stderr.write(`
+  error: ${refusal}
 
-`),2;let y=f?ft(a.plan):void 0;gt(a.plan),ye([a.plan,...a.plan.chain??[]].flatMap(m=>m.moved??[]));let c=[a.plan,...a.plan.chain??[]],g=m=>m.operations.filter($=>$.op==="write"||$.op==="move").length,v=m=>m.operations.filter($=>$.op==="delete").length,ee=c.length===1?`
-  restored ${g(a.plan)} file(s) in ${n}
-`:`
-  restored ${c.reduce((m,$)=>m+g($),0)} file(s) in ${c.length} folders:
-`+c.map(m=>`    ${m===a.plan?n:m.root}: ${g(m)} file(s)
-`).join("");return process.stdout.write(ee+`  deleted: ${c.reduce((m,$)=>m+v($),0)} path(s), ${re}/ ${a.plan.keptBackups?.length?"kept":"included"}
-`+(ce(a.plan)?`  ${ce(a.plan)}
-`:"")+(a.plan.left?.length?`  left in place: ${a.plan.left.join(", ")} (without manifest.json undo cannot tell which files there it wrote)
-`:"")+(y?`  the files as they were before this undo are copied to ${y.split(k.sep).join("/")}
-`:"")+`
-`),0}catch(n){return n instanceof q?(process.stderr.write(`
-  error: ${n.message}
+`);
+        return 2;
+      }
+      const savedTo = refusal ? backupBeforeForcedUndo(outcome.plan) : void 0;
+      applyFolderUndo(outcome.plan);
+      followMoves([outcome.plan, ...outcome.plan.chain ?? []].flatMap((p) => p.moved ?? []));
+      const undoParts = [outcome.plan, ...outcome.plan.chain ?? []];
+      const restoredIn = (p) => p.operations.filter((o) => o.op === "write" || o.op === "move").length;
+      const deletedIn = (p) => p.operations.filter((o) => o.op === "delete").length;
+      const restoredLine = undoParts.length === 1 ? `
+  restored ${restoredIn(outcome.plan)} file(s) in ${folderRoot}
+` : `
+  restored ${undoParts.reduce((n, p) => n + restoredIn(p), 0)} file(s) in ${undoParts.length} folders:
+` + undoParts.map((p) => `    ${p === outcome.plan ? folderRoot : p.root}: ${restoredIn(p)} file(s)
+`).join("");
+      process.stdout.write(
+        restoredLine + `  deleted: ${undoParts.reduce((n, p) => n + deletedIn(p), 0)} path(s), ${COMPILED_DIR_NAME}/ ${outcome.plan.keptBackups?.length ? "kept" : "included"}
+` + (keptBackupsNote(outcome.plan) ? `  ${keptBackupsNote(outcome.plan)}
+` : "") + (outcome.plan.left?.length ? `  left in place: ${outcome.plan.left.join(", ")} (without manifest.json undo cannot tell which files there it wrote)
+` : "") + (savedTo ? `  the files as they were before this undo are copied to ${savedTo.split(path.sep).join("/")}
+` : "") + "\n"
+      );
+      return 0;
+    } catch (err) {
+      if (err instanceof FolderError) {
+        process.stderr.write(`
+  error: ${err.message}
 
-`),2):(process.stderr.write(`
-  unexpected error: ${n.stack??String(n)}
+`);
+        return 2;
+      }
+      process.stderr.write(`
+  unexpected error: ${err.stack ?? String(err)}
 
-`),2)}if(s==="mcp")return uo?((async()=>{let[{StdioServerTransport:n},{createDisabledMcpServer:o,DISABLED_MESSAGE:i}]=await Promise.all([import("./chunks/stdio-JTVU26MK.mjs"),import("./chunks/mcpServer-QUTDNWBA.mjs")]);process.stderr.write(`
-  mcp: ${i}
+`);
+      return 2;
+    }
+  }
+  if (command === "mcp") {
+    if (!MCP_STASHED) return runMcpCommand(target, values);
+    void (async () => {
+      const [{ StdioServerTransport }, { createDisabledMcpServer, DISABLED_MESSAGE }] = await Promise.all([
+        import("./chunks/stdio-QECGV42X.mjs"),
+        import("./chunks/mcpServer-YQXAILAP.mjs")
+      ]);
+      process.stderr.write(`
+  mcp: ${DISABLED_MESSAGE}
 
-`),await o().connect(new n)})().catch(n=>{process.stderr.write(`
-  mcp server failed: ${n.message??String(n)}
-`),process.exitCode=1}),0):wo(l,e);if(s==="recall"){let n=d.slice(2).join(" ").trim();if(!n)return process.stderr.write(`
+`);
+      await createDisabledMcpServer().connect(new StdioServerTransport());
+    })().catch((err) => {
+      process.stderr.write(`
+  mcp server failed: ${err.message ?? String(err)}
+`);
+      process.exitCode = 1;
+    });
+    return 0;
+  }
+  if (command === "recall") {
+    const query = positionals.slice(2).join(" ").trim();
+    if (!query) {
+      process.stderr.write(`
   error: recall needs a query: minnimemory recall <path> <query...>
 
-`),2;let o;if(e["max-tokens"]!==void 0){let a=Number(e["max-tokens"]);if(!Number.isFinite(a)||a<=0)return process.stderr.write(`
-  error: --max-tokens must be a positive number (got "${e["max-tokens"]}")
+`);
+      return 2;
+    }
+    let maxTokens;
+    if (values["max-tokens"] !== void 0) {
+      const n = Number(values["max-tokens"]);
+      if (!Number.isFinite(n) || n <= 0) {
+        process.stderr.write(`
+  error: --max-tokens must be a positive number (got "${values["max-tokens"]}")
 
-`),2;o=Math.floor(a)}let i=k.resolve(l);try{let a=fe(i),f;if(a==="compiled")f=Ue(i,de(i),n,{maxTokens:o});else if(a==="memory-dir")f=Dt(i,n,{maxTokens:o});else return process.stderr.write(`
-  error: ${i} is neither a compiled workspace (.minnimemory/manifest.json) nor a manifest-less memory directory (an index file plus topic files) - nothing for recall to query
+`);
+        return 2;
+      }
+      maxTokens = Math.floor(n);
+    }
+    const root = path.resolve(target);
+    try {
+      const phase = detectPhase(root);
+      let result;
+      if (phase === "compiled") {
+        result = recall(root, loadManifest(root), query, { maxTokens });
+      } else if (phase === "memory-dir") {
+        result = recallDir(root, query, { maxTokens });
+      } else {
+        process.stderr.write(
+          `
+  error: ${root} is neither a compiled workspace (.minnimemory/manifest.json) nor a manifest-less memory directory (an index file plus topic files) - nothing for recall to query
 
-`),2;return process.stdout.write(fo(f,e.headings===!0)),0}catch(a){return a instanceof U||a instanceof Rt?(process.stderr.write(`
-  error: ${a.message}
+`
+        );
+        return 2;
+      }
+      process.stdout.write(renderRecall(result, values.headings === true));
+      return 0;
+    } catch (err) {
+      if (err instanceof McpTargetError || err instanceof RecallDirError) {
+        process.stderr.write(`
+  error: ${err.message}
 
-`),2):(process.stderr.write(`
-  unexpected error: ${a.stack??String(a)}
+`);
+        return 2;
+      }
+      process.stderr.write(`
+  unexpected error: ${err.stack ?? String(err)}
 
-`),2)}}if(s==="hook"){let n="";try{n=b.readFileSync(0,"utf8")}catch{n=""}let o;if(e["max-tokens"]!==void 0){let i=Number(e["max-tokens"]);Number.isFinite(i)&&i>0&&(o=Math.floor(i))}try{let i=we(n);go(i.cwd??process.cwd());let a=N().pollAdvice?jt(i):"",f=Nt(i,{headings:e.headings===!0,maxTokens:o,dir:e.dir}),y=[a,f].filter(c=>c!=="").join(`
+`);
+      return 2;
+    }
+  }
+  if (command === "hook") {
+    let raw = "";
+    try {
+      raw = fs.readFileSync(0, "utf8");
+    } catch {
+      raw = "";
+    }
+    let maxTokens;
+    if (values["max-tokens"] !== void 0) {
+      const n = Number(values["max-tokens"]);
+      if (Number.isFinite(n) && n > 0) maxTokens = Math.floor(n);
+    }
+    try {
+      const input = parseHookInput(raw);
+      noteHookRun(input.cwd ?? process.cwd());
+      const advice = currentTraits().pollAdvice ? renderPollAdvice(input) : "";
+      const text = renderHook(input, { headings: values.headings === true, maxTokens, dir: values.dir });
+      const printed = [advice, text].filter((part) => part !== "").join("\n\n");
+      if (printed !== "") process.stdout.write(`${printed}
+`);
+    } catch (err) {
+      process.stderr.write(`
+  hook: ${err.message ?? String(err)}
+`);
+    }
+    return 0;
+  }
+  if (command === "loaded") {
+    let raw = "";
+    try {
+      raw = fs.readFileSync(0, "utf8");
+    } catch {
+      raw = "";
+    }
+    try {
+      const event = JSON.parse(raw);
+      recordLoad(event);
+      if (event.load_reason === "compact" && typeof event.session_id === "string") forgetPlaced(event.session_id);
+    } catch {
+    }
+    return 0;
+  }
+  if (command === "read") {
+    let raw = "";
+    try {
+      raw = fs.readFileSync(0, "utf8");
+    } catch {
+      raw = "";
+    }
+    const input = parseReadHookInput(raw);
+    recordRead(input);
+    if (values.precise === true) {
+      const out = preciseReadOutput(input);
+      if (out) process.stdout.write(`${out}
+`);
+    }
+    return 0;
+  }
+  if (command === "drift") {
+    let raw = "";
+    try {
+      raw = fs.readFileSync(0, "utf8");
+    } catch {
+      raw = "";
+    }
+    try {
+      const input = parseHookInput(raw);
+      const text = renderDriftNotice(input);
+      if (text) process.stdout.write(`${text}
+`);
+    } catch (err) {
+      process.stderr.write(`
+  drift: ${err.message ?? String(err)}
+`);
+    }
+    return 0;
+  }
+  if (command === "bench") {
+    try {
+      const root = path.resolve(target);
+      const manifest = loadManifest(root);
+      const turns = values.turns === void 0 ? 50 : Number(values.turns);
+      if (!Number.isFinite(turns)) {
+        throw new BenchError(`--turns must be a positive whole number (got "${values.turns}")`);
+      }
+      const b = bounds(manifest, turns);
+      if (values.workload === void 0) {
+        if (values.json === true) {
+          process.stdout.write(`${JSON.stringify({ bounds: b, tokenizer: manifest.tokenizer }, null, 2)}
+`);
+          return 0;
+        }
+        process.stdout.write(renderBounds(b, manifest.tokenizer));
+        process.stdout.write(renderNoWorkload());
+        return 0;
+      }
+      const tasks = readWorkload(values.workload);
+      const m = model(manifest, tasks, values["whole-files"] === true ? {} : { root });
+      if (values.json === true) {
+        process.stdout.write(
+          `${JSON.stringify({ bounds: b, model: m, tokenizer: manifest.tokenizer }, null, 2)}
+`
+        );
+        return 0;
+      }
+      process.stdout.write(renderBounds(b, manifest.tokenizer));
+      process.stdout.write(renderModel(m, manifest.tokenizer));
+      return 0;
+    } catch (err) {
+      if (err instanceof BenchError || err instanceof McpTargetError) {
+        process.stderr.write(`
+  error: ${err.message}
 
-`);y!==""&&process.stdout.write(`${y}
-`)}catch(i){process.stderr.write(`
-  hook: ${i.message??String(i)}
-`)}return 0}if(s==="loaded"){let n="";try{n=b.readFileSync(0,"utf8")}catch{n=""}try{let o=JSON.parse(n);We(o),o.load_reason==="compact"&&typeof o.session_id=="string"&&Pt(o.session_id)}catch{}return 0}if(s==="read"){let n="";try{n=b.readFileSync(0,"utf8")}catch{n=""}let o=at(n);if(dt(o),e.precise===!0){let i=Ht(o);i&&process.stdout.write(`${i}
-`)}return 0}if(s==="drift"){let n="";try{n=b.readFileSync(0,"utf8")}catch{n=""}try{let o=we(n),i=Lt(o);i&&process.stdout.write(`${i}
-`)}catch(o){process.stderr.write(`
-  drift: ${o.message??String(o)}
-`)}return 0}if(s==="bench")try{let n=k.resolve(l),o=de(n),i=e.turns===void 0?50:Number(e.turns);if(!Number.isFinite(i))throw new I(`--turns must be a positive whole number (got "${e.turns}")`);let a=le(o,i);if(e.workload===void 0)return e.json===!0?(process.stdout.write(`${JSON.stringify({bounds:a,tokenizer:o.tokenizer},null,2)}
-`),0):(process.stdout.write(Se(a,o.tokenizer)),process.stdout.write(Bt()),0);let f=Ft(e.workload),y=It(o,f,e["whole-files"]===!0?{}:{root:n});return e.json===!0?(process.stdout.write(`${JSON.stringify({bounds:a,model:y,tokenizer:o.tokenizer},null,2)}
-`),0):(process.stdout.write(Se(a,o.tokenizer)),process.stdout.write(At(y,o.tokenizer)),0)}catch(n){return n instanceof I||n instanceof U?(process.stderr.write(`
-  error: ${n.message}
+`);
+        return 2;
+      }
+      process.stderr.write(`
+  unexpected error: ${err.stack ?? String(err)}
 
-`),2):(process.stderr.write(`
-  unexpected error: ${n.stack??String(n)}
+`);
+      return 2;
+    }
+  }
+  if (command !== "doctor") {
+    process.stderr.write(`
+  error: unknown command "${command}"
+${USAGE}`);
+    return 2;
+  }
+  if (!doctorMayRun(target)) {
+    process.stderr.write(
+      `
+  error: run init first: doctor checks memory init has already looked at, and init has no record for this project and ${target} has not been compiled. Run \`${initCommand(target)}\`.
 
-`),2)}if(s!=="doctor")return process.stderr.write(`
-  error: unknown command "${s}"
-${Z}`),2;if(!vo(l))return process.stderr.write(`
-  error: run init first: doctor checks memory init has already looked at, and init has no record for this project and ${l} has not been compiled. Run \`${Ae(l)}\`.
+`
+    );
+    return 2;
+  }
+  let previewOptions;
+  try {
+    let policy;
+    if (values.policy !== void 0) {
+      try {
+        policy = loadPolicy(values.policy);
+      } catch (err) {
+        if (err instanceof PolicyError) throw new Error(`--policy: ${err.message}`);
+        throw err;
+      }
+    }
+    previewOptions = {
+      discover: discoverOptions,
+      budget: parseBudget(values.budget) ?? policy?.budgets.always_on_tokens,
+      budgetFromPolicy: values.budget === void 0 && policy?.budgets.always_on_tokens !== void 0,
+      policy,
+      failOn: parseSeverity(values["fail-on"], "high"),
+      only: parseIds(values.only),
+      ignore: parseIds(values.ignore),
+      force: values.force === true
+    };
+  } catch (err) {
+    process.stderr.write(`
+  error: ${err.message}
 
-`),2;let O;try{let n;if(e.policy!==void 0)try{n=st(e.policy)}catch(o){throw o instanceof rt?new Error(`--policy: ${o.message}`):o}O={discover:R,budget:Xt(e.budget)??n?.budgets.always_on_tokens,budgetFromPolicy:e.budget===void 0&&n?.budgets.always_on_tokens!==void 0,policy:n,failOn:po(e["fail-on"],"high"),only:Gt(e.only),ignore:Gt(e.ignore),force:e.force===!0}}catch(n){return process.stderr.write(`
-  error: ${n.message}
+`);
+    return 2;
+  }
+  try {
+    const preview = buildPreview(target, previewOptions);
+    if (values.json) {
+      process.stdout.write(`${renderPreviewJson(preview, named)}
+`);
+    } else {
+      const color = !values.ci && !process.env["NO_COLOR"] && process.stdout.isTTY === true;
+      process.stdout.write(renderPreviewText(preview, { color, ci: values.ci === true, target: named, diff: diffMode }));
+    }
+    return exitCodeFor(preview.audit.findings, preview.config.failOn);
+  } catch (err) {
+    if (err instanceof DiscoveryError || err instanceof FolderError) {
+      process.stderr.write(`
+  error: ${err.message}
 
-`),2}try{let n=ke(l,O);if(e.json)process.stdout.write(`${ve(n,u)}
-`);else{let o=!e.ci&&!process.env.NO_COLOR&&process.stdout.isTTY===!0;process.stdout.write(be(n,{color:o,ci:e.ci===!0,target:u,diff:E}))}return _t(n.audit.findings,n.config.failOn)}catch(n){return n instanceof Y||n instanceof q?(process.stderr.write(`
-  error: ${n.message}
+`);
+      return 2;
+    }
+    process.stderr.write(`
+  unexpected error: ${err.stack ?? String(err)}
 
-`),2):(process.stderr.write(`
-  unexpected error: ${n.stack??String(n)}
-
-`),2)}}function Mo(t){try{return b.realpathSync(t)}catch{return k.resolve(t)}}function To(){let t=process.argv[1];if(!t)return!1;try{return b.realpathSync(ao(import.meta.url))===b.realpathSync(t)}catch{return!1}}To()&&(process.exitCode=Co(process.argv.slice(2)));export{uo as MCP_STASHED,mo as defaultCommand,Co as main};
+`);
+    return 2;
+  }
+}
+function realOrResolved(p) {
+  try {
+    return fs.realpathSync(p);
+  } catch {
+    return path.resolve(p);
+  }
+}
+function invokedDirectly() {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return fs.realpathSync(fileURLToPath(import.meta.url)) === fs.realpathSync(entry);
+  } catch {
+    return false;
+  }
+}
+if (invokedDirectly()) {
+  process.exitCode = main(process.argv.slice(2));
+}
+export {
+  MCP_STASHED,
+  defaultCommand,
+  main
+};
