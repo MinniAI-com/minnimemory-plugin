@@ -1,21 +1,21 @@
-/* MinniMemoryMCP (c) 2026 Minni AI Corp. Licensed under the Apache License, Version 2.0, see LICENSE. */
+/* MinniMemoryMCP (c) 2026 Minni AI Corp. Source-available under the MinniMemoryMCP License, see LICENSE. Free for personal use. Commercial use only with a MinniMemoryAgent agreement. */
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
 import {
-  recallDir_exports
-} from "../chunks/chunk-ZUECG3Z2.mjs";
-import {
   discoveryRecord_exports,
+  recallDir_exports
+} from "../chunks/chunk-TCHE5JVA.mjs";
+import {
   doctor_exports
-} from "../chunks/chunk-KD73H76C.mjs";
-import "../chunks/chunk-RWQKMHZJ.mjs";
-import "../chunks/chunk-O4E542HL.mjs";
-import "../chunks/chunk-6WM3PJDT.mjs";
-import "../chunks/chunk-4YFNSXF7.mjs";
-import "../chunks/chunk-GGNKZKGJ.mjs";
-import "../chunks/chunk-6PEKO62Z.mjs";
-import "../chunks/chunk-CBRZU6OE.mjs";
-import "../chunks/chunk-OKDNO3ZM.mjs";
-import "../chunks/chunk-I2EADMEQ.mjs";
+} from "../chunks/chunk-BBW2DJ2W.mjs";
+import "../chunks/chunk-QN6RB2AT.mjs";
+import "../chunks/chunk-E7J6JQIW.mjs";
+import "../chunks/chunk-EILLMLQS.mjs";
+import "../chunks/chunk-WVENARCC.mjs";
+import "../chunks/chunk-7IU5XI6E.mjs";
+import "../chunks/chunk-GRRHYJZC.mjs";
+import "../chunks/chunk-7F3O6E2Y.mjs";
+import "../chunks/chunk-N22PUVSB.mjs";
+import "../chunks/chunk-FBGDUD5V.mjs";
 export {
   discoveryRecord_exports as m0,
   doctor_exports as m1,

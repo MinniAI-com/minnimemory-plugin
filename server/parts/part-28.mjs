@@ -1,42 +1,29 @@
-/* MinniMemoryMCP (c) 2026 Minni AI Corp. Licensed under the Apache License, Version 2.0, see LICENSE. */
+/* MinniMemoryMCP (c) 2026 Minni AI Corp. Source-available under the MinniMemoryMCP License, see LICENSE. Free for personal use. Commercial use only with a MinniMemoryAgent agreement. */
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
 import {
-  classic_exports,
-  coerce_exports,
-  deep_partial_exports,
-  external_exports,
-  from_json_schema_exports,
-  in_out_exports,
-  v4_exports
-} from "../chunks/chunk-R24YCLPS.mjs";
-import {
-  visit_exports
-} from "../chunks/chunk-F67M5TW3.mjs";
-import "../chunks/chunk-ONT3LT25.mjs";
-import "../chunks/chunk-G3GWJUDG.mjs";
-import "../chunks/chunk-FMIDI72N.mjs";
-import "../chunks/chunk-7XWTOVEC.mjs";
-import "../chunks/chunk-D53ALYAR.mjs";
-import "../chunks/chunk-HEYTQWJA.mjs";
-import "../chunks/chunk-XE6JSJYA.mjs";
-import "../chunks/chunk-AKGOCUL4.mjs";
-import "../chunks/chunk-IAYFV7W7.mjs";
-import "../chunks/chunk-4FTA3IRL.mjs";
-import "../chunks/chunk-EQ4GODXX.mjs";
-import "../chunks/chunk-PIVVLQRL.mjs";
-import "../chunks/chunk-XFS3NNIH.mjs";
-import "../chunks/chunk-WCRMQD4X.mjs";
-import "../chunks/chunk-TCX6VFGX.mjs";
-import "../chunks/chunk-QZD7KQKV.mjs";
-import "../chunks/chunk-N4GWHHLL.mjs";
-import "../chunks/chunk-I2EADMEQ.mjs";
+  compat_exports,
+  iso_exports,
+  schemas_exports
+} from "../chunks/chunk-MW727537.mjs";
+import "../chunks/chunk-3SBNCELC.mjs";
+import "../chunks/chunk-5YLAKLD7.mjs";
+import "../chunks/chunk-RP7T4HJR.mjs";
+import "../chunks/chunk-USUVBUWB.mjs";
+import "../chunks/chunk-LAIUOOD3.mjs";
+import "../chunks/chunk-Y2PNWGY6.mjs";
+import "../chunks/chunk-6GNIONA7.mjs";
+import "../chunks/chunk-TE6MRTYR.mjs";
+import "../chunks/chunk-HDTCJW4R.mjs";
+import "../chunks/chunk-FNUPKHWM.mjs";
+import "../chunks/chunk-SHQRYROI.mjs";
+import "../chunks/chunk-2SYO2SAQ.mjs";
+import "../chunks/chunk-OVXIBVTJ.mjs";
+import "../chunks/chunk-KQARDSZ4.mjs";
+import "../chunks/chunk-KZTPT66L.mjs";
+import "../chunks/chunk-SLXWV4XS.mjs";
+import "../chunks/chunk-FBGDUD5V.mjs";
 export {
-  from_json_schema_exports as m0,
-  visit_exports as m1,
-  deep_partial_exports as m2,
-  in_out_exports as m3,
-  coerce_exports as m4,
-  external_exports as m5,
-  classic_exports as m6,
-  v4_exports as m7
+  schemas_exports as m0,
+  compat_exports as m1,
+  iso_exports as m2
 };

@@ -1,56 +1,81 @@
-/* MinniMemoryMCP (c) 2026 Minni AI Corp. Licensed under the Apache License, Version 2.0, see LICENSE. */
+/* MinniMemoryMCP (c) 2026 Minni AI Corp. Source-available under the MinniMemoryMCP License, see LICENSE. Free for personal use. Commercial use only with a MinniMemoryAgent agreement. */
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
 import {
-  completable_exports,
-  helpers_exports,
-  mcp_server_exports,
-  server_exports,
-  server_exports2,
-  toolNameValidation_exports,
-  uriTemplate_exports,
-  zod_exports
-} from "../chunks/chunk-BXYRLV3G.mjs";
-import "../chunks/chunk-OL6ZHTFN.mjs";
-import "../chunks/chunk-APWK3GXN.mjs";
-import "../chunks/chunk-PKHZNDB7.mjs";
-import "../chunks/chunk-Z6YQCAJC.mjs";
-import "../chunks/chunk-GEE246IW.mjs";
-import "../chunks/chunk-XLFSCPGK.mjs";
-import "../chunks/chunk-V4RBZ36S.mjs";
-import "../chunks/chunk-HRMLVBRZ.mjs";
-import "../chunks/chunk-VHFDNICE.mjs";
-import "../chunks/chunk-NARU3ZA4.mjs";
-import "../chunks/chunk-LP3WZTMB.mjs";
-import "../chunks/chunk-456A6QJR.mjs";
-import "../chunks/chunk-O3JTSZDD.mjs";
-import "../chunks/chunk-XHW56Z52.mjs";
-import "../chunks/chunk-R24YCLPS.mjs";
-import "../chunks/chunk-F67M5TW3.mjs";
-import "../chunks/chunk-ONT3LT25.mjs";
-import "../chunks/chunk-G3GWJUDG.mjs";
-import "../chunks/chunk-FMIDI72N.mjs";
-import "../chunks/chunk-7XWTOVEC.mjs";
-import "../chunks/chunk-D53ALYAR.mjs";
-import "../chunks/chunk-HEYTQWJA.mjs";
-import "../chunks/chunk-XE6JSJYA.mjs";
-import "../chunks/chunk-AKGOCUL4.mjs";
-import "../chunks/chunk-IAYFV7W7.mjs";
-import "../chunks/chunk-4FTA3IRL.mjs";
-import "../chunks/chunk-EQ4GODXX.mjs";
-import "../chunks/chunk-PIVVLQRL.mjs";
-import "../chunks/chunk-XFS3NNIH.mjs";
-import "../chunks/chunk-WCRMQD4X.mjs";
-import "../chunks/chunk-TCX6VFGX.mjs";
-import "../chunks/chunk-QZD7KQKV.mjs";
-import "../chunks/chunk-N4GWHHLL.mjs";
-import "../chunks/chunk-I2EADMEQ.mjs";
+  ajv_provider_exports,
+  require_additionalProperties,
+  require_ajv,
+  require_allOf,
+  require_anyOf,
+  require_applicator,
+  require_discriminator,
+  require_dist,
+  require_draft7,
+  require_format,
+  require_format2,
+  require_formats,
+  require_if,
+  require_limit,
+  require_metadata,
+  require_not,
+  require_oneOf,
+  require_patternProperties,
+  require_properties,
+  require_propertyNames,
+  require_thenElse,
+  require_types
+} from "../chunks/chunk-NQFUS6NL.mjs";
+import "../chunks/chunk-ZAF26ANV.mjs";
+import "../chunks/chunk-U67P76UT.mjs";
+import "../chunks/chunk-3QC7WT7I.mjs";
+import "../chunks/chunk-7GTI5ZG5.mjs";
+import "../chunks/chunk-WRN2DL7L.mjs";
+import {
+  __toESM
+} from "../chunks/chunk-FBGDUD5V.mjs";
+
+// minnimemory-part:minnimemory-part:40
+var m0 = __toESM(require_propertyNames());
+var m1 = __toESM(require_additionalProperties());
+var m2 = __toESM(require_properties());
+var m3 = __toESM(require_patternProperties());
+var m4 = __toESM(require_not());
+var m5 = __toESM(require_anyOf());
+var m6 = __toESM(require_oneOf());
+var m7 = __toESM(require_allOf());
+var m8 = __toESM(require_if());
+var m9 = __toESM(require_thenElse());
+var m10 = __toESM(require_applicator());
+var m11 = __toESM(require_format());
+var m12 = __toESM(require_format2());
+var m13 = __toESM(require_metadata());
+var m14 = __toESM(require_draft7());
+var m15 = __toESM(require_types());
+var m16 = __toESM(require_discriminator());
+var m17 = __toESM(require_ajv());
+var m18 = __toESM(require_formats());
+var m19 = __toESM(require_limit());
+var m20 = __toESM(require_dist());
 export {
-  server_exports as m0,
-  helpers_exports as m1,
-  server_exports2 as m2,
-  completable_exports as m3,
-  uriTemplate_exports as m4,
-  toolNameValidation_exports as m5,
-  mcp_server_exports as m6,
-  zod_exports as m7
+  m0,
+  m1,
+  m10,
+  m11,
+  m12,
+  m13,
+  m14,
+  m15,
+  m16,
+  m17,
+  m18,
+  m19,
+  m2,
+  m20,
+  ajv_provider_exports as m21,
+  m3,
+  m4,
+  m5,
+  m6,
+  m7,
+  m8,
+  m9
 };

@@ -1,43 +1,28 @@
-/* MinniMemoryMCP (c) 2026 Minni AI Corp. Licensed under the Apache License, Version 2.0, see LICENSE. */
+/* MinniMemoryMCP (c) 2026 Minni AI Corp. Source-available under the MinniMemoryMCP License, see LICENSE. Free for personal use. Commercial use only with a MinniMemoryAgent agreement. */
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
 import {
-  locales_exports,
-  tg_exports,
-  th_exports,
-  tk_exports,
-  tr_exports,
-  ua_exports,
-  uk_exports,
-  ur_exports,
-  uz_exports,
-  vi_exports,
-  yo_exports,
-  zh_CN_exports,
-  zh_TW_exports
-} from "../chunks/chunk-7XWTOVEC.mjs";
-import {
-  registries_exports
-} from "../chunks/chunk-XE6JSJYA.mjs";
-import "../chunks/chunk-EQ4GODXX.mjs";
-import "../chunks/chunk-XFS3NNIH.mjs";
-import "../chunks/chunk-WCRMQD4X.mjs";
-import "../chunks/chunk-TCX6VFGX.mjs";
-import "../chunks/chunk-QZD7KQKV.mjs";
-import "../chunks/chunk-N4GWHHLL.mjs";
-import "../chunks/chunk-I2EADMEQ.mjs";
+  pl_exports,
+  ps_exports,
+  pt_BR_exports,
+  pt_exports,
+  ro_exports,
+  ru_exports,
+  sk_exports,
+  sl_exports,
+  sv_exports,
+  ta_exports
+} from "../chunks/chunk-USUVBUWB.mjs";
+import "../chunks/chunk-SLXWV4XS.mjs";
+import "../chunks/chunk-FBGDUD5V.mjs";
 export {
-  tg_exports as m0,
-  th_exports as m1,
-  zh_TW_exports as m10,
-  yo_exports as m11,
-  locales_exports as m12,
-  registries_exports as m13,
-  tk_exports as m2,
-  tr_exports as m3,
-  uk_exports as m4,
-  ua_exports as m5,
-  ur_exports as m6,
-  uz_exports as m7,
-  vi_exports as m8,
-  zh_CN_exports as m9
+  ps_exports as m0,
+  pl_exports as m1,
+  pt_exports as m2,
+  pt_BR_exports as m3,
+  ro_exports as m4,
+  ru_exports as m5,
+  sk_exports as m6,
+  sl_exports as m7,
+  sv_exports as m8,
+  ta_exports as m9
 };

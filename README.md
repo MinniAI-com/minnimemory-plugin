@@ -2,7 +2,7 @@
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/minniai-com-minnimemory-plugin-qb88nf?v=6162f7730cc6cbdbbeac81fcb8d5cd94)](https://m8ven.ai/mcp/minniai-com-minnimemory-plugin-qb88nf?s=readme)
 
-MinniMemoryMCP 1.6.4 as a Claude Code plugin. It audits the memory files Claude Code loads
+MinniMemoryMCP 1.7.0 as a Claude Code plugin. It audits the memory files Claude Code loads
 (`CLAUDE.md`, `AGENTS.md`, your memory folder). It compiles them into a small AlwaysOnMemory
 body that loads every turn, plus OnDemandMemory files that load only when a task needs them.
 Every change is lossless and can be undone. The originals are backed up first, and `undo` puts
@@ -54,24 +54,27 @@ The same four steps are slash commands: `/mcp__minnimemory__init`, `doctor`, `ap
   operations, and Claude runs that command only with your approval. The command is
   `node "<plugin folder>/server/cli.mjs" apply --plan <hash> <folder>`. It is the plugin's own
   file, never a download.
-- **Three hooks.** Before each prompt, `drift` checks whether your memory changed since the last
+- **Five hooks.** Before each prompt, `drift` checks whether your memory changed since the last
   apply, and prints one line when it did. `hook` adds the one short section of memory that
   matches the prompt, inside a block marked as data, once per session. It never adds a section
   that holds a credential-shaped line. It says so instead. The prompt hook's saving was measured
   in live Claude Code sessions on our own memory folder (the number is on the docs page). On other
   folders it is not measured yet. When Claude Code loads its instructions, `loaded` records
-  which file it loaded in a local log that `init` can read later.
+  which file it loaded in a local log that `init` can read later. After Claude reads a file,
+  `read` notes locally whether it was an OnDemandMemory file. When a session starts, `counts send`
+  runs in the background and exits at once unless your company gave this computer a counts key.
 - **Also in the bundle, never run by the plugin.** `server/cli.mjs` is the npm package's command
   line without its installer. Here `install` and `uninstall` only say that Claude Code manages
-  the plugin. Nothing in the plugin starts another program or reads a credential. The file also
+  the plugin. Nothing in the plugin starts another program. The only credential it reads is a company's
+  counts key, described below. The file also
   has a `mcp --profile full` maintainer mode with six more tools (recall, outline, list, audit,
   plan, compile). The plugin starts the server with `mcp` alone, the four-tool profile above, and
   nothing in the plugin calls the rest. They are there for someone who runs the file by hand. The
   code is not minified, so you can read every file as it runs.
 - **What "memory" means here.** Your own files on disk. That is `CLAUDE.md`, the files it
   imports, and the memory folder Claude Code keeps for a project. They are read only when you
-  point a tool at them. The plugin never reads chat history, conversation summaries or uploaded
-  files.
+  point a tool at them. The plugin reads session transcripts only to count tokens, for `report`, `counts` and `doctor` in
+  a terminal and for a company's session counts. It never reads uploaded files.
 
 ## Try it on a sample first
 
@@ -83,19 +86,25 @@ then "undo the memory compile". That is the whole loop, on a file you cannot bre
 
 Report a vulnerability to admin@minniai.com, or privately on GitHub (this repository's Security
 tab, then "Report a vulnerability"). The maintainer reads both. Please do not open a public issue
-for a vulnerability. The plugin makes no network calls, so most reports will be about what it
-reads or writes on disk.
+for a vulnerability. Without a company's counts key the plugin makes no network calls, so most reports will be
+about what it reads or writes on disk.
 - **What it writes, and where.** Under your Claude config folder (`~/.claude` unless
-  `CLAUDE_CONFIG_DIR` says otherwise), it writes four things.
+  `CLAUDE_CONFIG_DIR` says otherwise), it writes the files below.
   `minnimemory/discovery.json` is where your memory loads from, written by `init`.
   `minnimemory/loads/<project>.jsonl` is the load log.
   `minnimemory/hook-sessions/<session>.json` lists which sections the prompt hook already
-  placed. `minnimemory/undo-backups/` holds a copy of what a forced undo discards. In a compiled
+  placed. `minnimemory/undo-backups/` holds a copy of what a forced undo discards.
+  `minnimemory/usage/` is the local note of which files were opened, and `minnimemory/counts-*` are
+  the counts key, what was sent and whether you paused. In a compiled
   project or memory folder, `.minnimemory/` holds the backups the apply command makes and a
   small drift stamp. The server itself never writes a memory file.
-- **Nothing is sent anywhere.** The plugin makes no network requests, calls no model and
-  collects no data. The only data it reads from your session is the prompt text the hook
-  matches against your memory, and that is not stored.
+- **What it sends.** Nothing, unless your company uses MinniMemoryAgent and gave this computer a
+  counts key (`MINNIMEMORY_COUNTS_KEY` in its Claude Code settings, or `counts join`). Then it sends
+  session counts to minniai.com for that company's own GitHub repos: token counts, requests, the
+  repo, the day, the model, and the names of servers, plugins and skills the repo commits. Never a
+  prompt, a reply, a path, a branch or your name. You see one line about it before anything is sent,
+  and `counts --pause` stops it. It calls no model. The prompt text the hook matches against your
+  memory is not stored.
 
 ## Troubleshooting
 
@@ -130,7 +139,13 @@ so run `undo` first if you want the originals back. The small records under
 
 ## Licence
 
-Apache-2.0, see `LICENSE` and `NOTICE`. Third-party code bundled in `server/` is listed with its
-licences in `THIRD_PARTY_NOTICES.md`.
+Source-available under the MinniMemoryMCP License in `LICENSE`. It is free for personal use.
+Use at work or for a business is allowed only with a MinniMemoryAgent agreement with Minni AI
+Corp., which includes MinniMemoryMCP. There is no separate MinniMemoryMCP license to buy. Write
+to admin@minniai.com. You may
+read the source, but you may not change it, share copies of it or reverse engineer it. Versions
+1.6.4 and earlier were released under the Apache License, Version 2.0, and those copies keep it
+(`NOTICE` and `LICENSE-APACHE-2.0`). Third-party code bundled in `server/` is listed with
+its licences in `THIRD_PARTY_NOTICES.md`.
 
-Copyright 2026 Minni AI Corp. Licensed under Apache-2.0.
+Copyright 2026 Minni AI Corp. Source-available under the MinniMemoryMCP License.

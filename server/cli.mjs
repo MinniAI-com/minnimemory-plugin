@@ -1,49 +1,73 @@
 #!/usr/bin/env node
-/* MinniMemoryMCP (c) 2026 Minni AI Corp. Licensed under the Apache License, Version 2.0, see LICENSE. */
+/* MinniMemoryMCP (c) 2026 Minni AI Corp. Source-available under the MinniMemoryMCP License, see LICENSE. Free for personal use. Commercial use only with a MinniMemoryAgent agreement. */
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
 import {
+  MAX_SESSIONS,
+  buildCounts,
+  buildReport,
+  joinCounts,
+  mcpOverhead,
+  pauseCounts,
+  preciseReadOutput,
+  readMcpConfig,
+  renderMcpOverhead,
+  renderReport,
+  reportJson,
+  resumeCounts,
+  sendCounts,
+  takeCountsNotice
+} from "./chunks/chunk-XKCPAWVM.mjs";
+import {
   forgetPlaced,
+  noteHookRan,
   parseHookInput,
   renderDriftNotice,
   renderHook,
   renderPollAdvice
-} from "./chunks/chunk-7NBXICND.mjs";
+} from "./chunks/chunk-HFN5SV2V.mjs";
 import {
   RecallDirError,
-  recallDir
-} from "./chunks/chunk-ZUECG3Z2.mjs";
-import {
-  preciseReadOutput
-} from "./chunks/chunk-DYDBA2PJ.mjs";
-import {
-  VERSION,
-  buildPreview,
-  exitCodeFor,
-  renderPreviewJson,
-  renderPreviewText
-} from "./chunks/chunk-G3S2PGL3.mjs";
-import {
   compiledFolders,
   discoveryRecordPath,
   followMoves,
   foreignMemoryFolderNote,
   readDiscovery,
+  recallDir,
   recordedSet,
   saveDiscovery,
   saveStart
-} from "./chunks/chunk-KD73H76C.mjs";
+} from "./chunks/chunk-TCHE5JVA.mjs";
+import {
+  parseTrimHookInput,
+  trimHookOutput
+} from "./chunks/chunk-EAQDHKC5.mjs";
+import {
+  buildPreview,
+  exitCodeFor,
+  renderPreviewJson,
+  renderPreviewText
+} from "./chunks/chunk-MYRH726Z.mjs";
+import {
+  TranscriptError,
+  readSessions,
+  transcriptDir
+} from "./chunks/chunk-WOXIN5OU.mjs";
+import {
+  VERSION
+} from "./chunks/chunk-Q73XR6S3.mjs";
+import "./chunks/chunk-BBW2DJ2W.mjs";
 import {
   model,
   readWorkload,
   renderBounds,
   renderModel,
   renderNoWorkload
-} from "./chunks/chunk-LMQBUH6E.mjs";
+} from "./chunks/chunk-P66KMWC6.mjs";
 import {
   McpTargetError,
   loadManifest,
   recall
-} from "./chunks/chunk-MZDL5I7V.mjs";
+} from "./chunks/chunk-S46WRE3P.mjs";
 import {
   DiscoveryError,
   PolicyError,
@@ -82,13 +106,14 @@ import {
   runUninstall,
   undoNoBackupMessage,
   undoRefusal
-} from "./chunks/chunk-RWQKMHZJ.mjs";
+} from "./chunks/chunk-QN6RB2AT.mjs";
 import {
   BenchError,
   bounds,
+  cliInvocation,
   initCommand,
   undoCommand
-} from "./chunks/chunk-O4E542HL.mjs";
+} from "./chunks/chunk-E7J6JQIW.mjs";
 import {
   FolderError,
   planMoves,
@@ -97,11 +122,11 @@ import {
   recordLoad,
   repoRecordPath,
   repoRecordedSet
-} from "./chunks/chunk-6WM3PJDT.mjs";
+} from "./chunks/chunk-EILLMLQS.mjs";
 import {
   parseReadHookInput,
   recordRead
-} from "./chunks/chunk-4YFNSXF7.mjs";
+} from "./chunks/chunk-WVENARCC.mjs";
 import {
   COMPILED_DIR_NAME,
   MAX_BUDGET,
@@ -112,18 +137,20 @@ import {
   hostLabel,
   isHostName,
   setHost
-} from "./chunks/chunk-GGNKZKGJ.mjs";
+} from "./chunks/chunk-7IU5XI6E.mjs";
 import {
   isProfileName
-} from "./chunks/chunk-6PEKO62Z.mjs";
-import "./chunks/chunk-CBRZU6OE.mjs";
-import "./chunks/chunk-OKDNO3ZM.mjs";
-import "./chunks/chunk-I2EADMEQ.mjs";
+} from "./chunks/chunk-GRRHYJZC.mjs";
+import "./chunks/chunk-7F3O6E2Y.mjs";
+import "./chunks/chunk-N22PUVSB.mjs";
+import "./chunks/chunk-FBGDUD5V.mjs";
 
 // src/surface/cli.ts
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { createInterface } from "node:readline";
+import { Writable } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 var MCP_STASHED = false;
@@ -141,7 +168,9 @@ command that does (and the operations it performs) for the agent to run.
                                  apply command to run. --map prints only the map
   minnimemory doctor [folder]   after init, never first: the audit, drift since the last
                                  apply, the re-apply diff; no folder means the one init saved;
-                                 exit 1 at --fail-on for CI
+                                 exit 1 at --fail-on for CI. In the terminal, once sessions
+                                 have run, also each MCP server's tool definitions per request
+                                 and the heavy, rarely used ones (--transcripts to name others)
   minnimemory apply <folder>    write what init/doctor showed: a compile, a re-apply, or
                                  "nothing to apply"
   minnimemory undo <folder>     restore the original memory files and remove .minnimemory/
@@ -152,10 +181,31 @@ more
   minnimemory mcp [path]        start the MCP server. Serves init/doctor/apply/undo by
                                  default; --profile full serves the seven maintainer tools
   minnimemory install            register minnimemory with the current host
-  minnimemory uninstall          remove the registration and the hooks install added (four on
-                                 Claude Code, two on Codex; same as install --remove); lists
+  minnimemory uninstall          remove the registration and the hooks install added (five on
+                                 Claude Code, six with --trim-output, two on Codex; same as
+                                 install --remove); lists
                                  folders still compiled, to undo first
   minnimemory bench <folder>    what the compiled shape costs over a session
+  minnimemory report [folder]   a token audit: what your sessions used and what compiled memory
+                                 kept out of them, then where each session's tokens went. From
+                                 the transcripts Claude Code keeps for that folder (default: the
+                                 current one): history,
+                                 tool output, memory, tool definitions, system prompt, output,
+                                 cache reads and writes, and one line to share. Read-only, sends
+                                 nothing. --last <n> (default 10), --session <id>,
+                                 --transcripts <file or folder>, --json
+  minnimemory counts [folder]   one row of numbers per session, as JSON: tokens, requests,
+                                 compactions and what the setup costs each request. Prints
+                                 only. Names only servers, plugins and skills the repo
+                                 commits, and skips a session whose repo has no GitHub origin. The first run
+                                 saves a random key in Claude Code's config folder, used to
+                                 scramble session ids. --last <n> (default and most 50),
+                                 --session <id>, --transcripts <file or folder>
+  minnimemory counts join       for a company on MinniMemoryAgent: asks for its counts key, then
+                                 sends those rows for the company's own GitHub repos, now and in
+                                 the background when a session starts. Without a key nothing is
+                                 ever sent. counts send: send now. --pause and --resume: stop and
+                                 start sending from this computer
   minnimemory recall <path> <query...>
                                  recall against a compiled workspace or a manifest-less memory
                                  directory (Layout B), whichever <path> is, change nothing
@@ -174,6 +224,10 @@ more
                                  nothing. --precise (install --precise-reads, off by default):
                                  a whole-file Read of a large OnDemandMemory file returns only
                                  the sections the prompt needs
+  minnimemory trim               Claude Code only, PostToolUse hook on Bash (install
+                                 --trim-output, off by default): long test, build and log output
+                                 becomes its errors, failures and tail, with the path of the full
+                                 output saved in the system temp folder; anything else is untouched
 
 install options
   --scope <name>          user, project or local, same meaning as claude mcp add   (default user)
@@ -185,6 +239,10 @@ install options
                            log and the Read usage log); on by default
   --precise-reads         the Read hook also trims a whole-file Read of a large OnDemandMemory
                            file to the sections the prompt needs; off by default (unproven live)
+  --trim-output           Claude Code only: a PostToolUse hook on Bash trims long test, build
+                           and log output to the errors, failures and tail, and saves the full
+                           output to a file in the system temp folder that it names; off by
+                           default (not measured live yet). install without it removes it
   --remove                remove the MCP registration and the hooks install added (= uninstall)
   --host <name>           codex: register with Codex (codex mcp add) and write the two
                            UserPromptSubmit hooks to ~/.codex/hooks.json (--scope user) or
@@ -427,8 +485,8 @@ function runMcpCommand(target, values) {
   }
   void (async () => {
     const [{ StdioServerTransport }, { createMcpServer }] = await Promise.all([
-      import("./chunks/stdio-JJLAZWYP.mjs"),
-      import("./chunks/mcpServer-RFK2CDWL.mjs")
+      import("./chunks/stdio-C5ADIHFT.mjs"),
+      import("./chunks/mcpServer-HVIHPD53.mjs")
     ]);
     const server = createMcpServer(root, {
       profile: profileName,
@@ -533,6 +591,7 @@ function main(argv) {
         hook: { type: "boolean", default: false },
         "no-hook": { type: "boolean", default: false },
         "precise-reads": { type: "boolean", default: false },
+        "trim-output": { type: "boolean", default: false },
         precise: { type: "boolean", default: false },
         remove: { type: "boolean", default: false },
         host: { type: "string" },
@@ -542,6 +601,11 @@ function main(argv) {
         "from-log": { type: "boolean", default: false },
         "only-this-folder": { type: "boolean", default: false },
         turns: { type: "string" },
+        last: { type: "string" },
+        session: { type: "string" },
+        transcripts: { type: "string" },
+        pause: { type: "boolean", default: false },
+        resume: { type: "boolean", default: false },
         workload: { type: "string" },
         "whole-files": { type: "boolean", default: false },
         "max-tokens": { type: "string" },
@@ -701,6 +765,7 @@ ${USAGE}`);
         // (cursor, windsurf, json) get no hook, so the default avoids runInstall's refusal there.
         hook: values["no-hook"] !== true && hookCapable(parseHost(values.host)),
         preciseReads: values["precise-reads"] === true,
+        trimOutput: values["trim-output"] === true,
         // The hook calls this very CLI by path (driftHookCommand); under npx that is the cached
         // package, under a checkout it is dist/surface/cli.js.
         cliPath: process.argv[1] ? realOrResolved(process.argv[1]) : void 0
@@ -950,8 +1015,8 @@ ${result.output}
     if (!MCP_STASHED) return runMcpCommand(target, values);
     void (async () => {
       const [{ StdioServerTransport }, { createDisabledMcpServer, DISABLED_MESSAGE }] = await Promise.all([
-        import("./chunks/stdio-JJLAZWYP.mjs"),
-        import("./chunks/mcpServer-RFK2CDWL.mjs")
+        import("./chunks/stdio-C5ADIHFT.mjs"),
+        import("./chunks/mcpServer-HVIHPD53.mjs")
       ]);
       process.stderr.write(`
   mcp: ${DISABLED_MESSAGE}
@@ -1036,6 +1101,7 @@ ${result.output}
     try {
       const input = parseHookInput(raw);
       noteHookRun(input.cwd ?? process.cwd());
+      noteHookRan(input.sessionId);
       const advice = currentTraits().pollAdvice ? renderPollAdvice(input) : "";
       const text = renderHook(input, { headings: values.headings === true, maxTokens, dir: values.dir });
       const printed = [advice, text].filter((part) => part !== "").join("\n\n");
@@ -1079,6 +1145,18 @@ ${result.output}
     }
     return 0;
   }
+  if (command === "trim") {
+    let raw = "";
+    try {
+      raw = fs.readFileSync(0, "utf8");
+    } catch {
+      raw = "";
+    }
+    const out = trimHookOutput(parseTrimHookInput(raw));
+    if (out) process.stdout.write(`${out}
+`);
+    return 0;
+  }
   if (command === "drift") {
     let raw = "";
     try {
@@ -1091,12 +1169,136 @@ ${result.output}
       const text = renderDriftNotice(input);
       if (text) process.stdout.write(`${text}
 `);
+      else {
+        const line = takeCountsNotice();
+        if (line) process.stdout.write(`${JSON.stringify({ systemMessage: line })}
+`);
+      }
     } catch (err) {
       process.stderr.write(`
   drift: ${err.message ?? String(err)}
 `);
     }
     return 0;
+  }
+  if (command === "counts" && (["join", "send"].includes(positionals[1] ?? "") || values.pause || values.resume)) {
+    const verb = values.pause ? "pause" : values.resume ? "resume" : positionals[1];
+    const run = async () => {
+      const say = (line) => process.stdout.write(`${line}
+`);
+      if (verb === "pause") {
+        pauseCounts();
+        say(`Paused: this computer sends no session counts. Turn it on again: ${cliInvocation()} counts --resume`);
+        return 0;
+      }
+      if (verb === "resume") {
+        say(resumeCounts() ? "On again, for sessions that start from now." : "It was not paused.");
+        return 0;
+      }
+      if (verb === "join") {
+        if (positionals.length > 2) {
+          process.stderr.write("\n  counts join: run it without the key, then paste the key when it asks. A key on the command line stays in your shell's history.\n");
+          return 2;
+        }
+        const joined = await joinCounts(await askSecret("Your company's counts key: "));
+        if (joined !== "joined") {
+          const why = { "bad-key": "that is not a counts key (it starts with mc_)", refused: "Minni did not take that key, or counts are off for the company", "no-answer": "no answer from minniai.com; try again later" }[joined];
+          process.stderr.write(`
+  counts join: ${why}. Nothing was saved or sent.
+`);
+          return 1;
+        }
+      }
+      const { outcome, sent } = await sendCounts(values.hook ? {} : { tell: say });
+      if (values.hook) return 0;
+      const result = {
+        "no-key": `No counts key on this computer, so nothing is sent. To add one: ${cliInvocation()} counts join`,
+        paused: `Paused, so nothing was sent. Turn it on again: ${cliInvocation()} counts --resume`,
+        busy: "Another session is sending right now.",
+        refused: "Minni did not take the key, or counts are off for the company. Nothing was sent. It asks again tomorrow.",
+        "no-answer": "No answer from minniai.com. Nothing was sent. It tries again when the next session starts.",
+        told: "",
+        done: `Sent ${sent} session(s).`,
+        stopped: `Sent ${sent} session(s), then stopped. The rest is tried again at a later session.`
+      }[outcome];
+      say(result);
+      return 0;
+    };
+    run().then(
+      (code) => process.exitCode = code,
+      (err) => {
+        if (values.hook) return;
+        process.stderr.write(`
+  counts: ${err.message}
+`);
+        process.exitCode = 1;
+      }
+    );
+    return 0;
+  }
+  if (command === "report" || command === "counts") {
+    const source = typeof values.transcripts === "string" ? path.resolve(values.transcripts) : transcriptDir(named ?? process.cwd());
+    const last = values.last === void 0 ? void 0 : Number(values.last);
+    if (last !== void 0 && !(Number.isInteger(last) && last > 0)) {
+      process.stderr.write(`
+  ${command}: --last must be a whole number above 0
+`);
+      return 2;
+    }
+    try {
+      const session = typeof values.session === "string" ? values.session : void 0;
+      if (command === "counts") {
+        const { counts, noRepo } = buildCounts(readSessions(source).filter((s) => session === void 0 || s.id.startsWith(session)));
+        if (noRepo > 0) process.stderr.write(`
+  counts: ${noRepo} session(s) left out: their folder is gone or its repo has no GitHub origin
+`);
+        const rows = counts.sessions.slice(-Math.min(last ?? MAX_SESSIONS, MAX_SESSIONS));
+        if (rows.length === 0) {
+          process.stderr.write(`
+  counts: no session to count in ${source}
+`);
+          return 2;
+        }
+        if (rows.length < counts.sessions.length) process.stderr.write(`
+  counts: the newest ${rows.length} of ${counts.sessions.length} sessions
+`);
+        process.stdout.write(`${JSON.stringify({ ...counts, sessions: rows }, null, 2)}
+`);
+        return 0;
+      }
+      const sessions = readSessions(source);
+      const folder = path.resolve(named ?? (typeof values.transcripts === "string" ? sessions[0]?.cwd : void 0) ?? process.cwd());
+      const plan = () => {
+        try {
+          const reported = recordedSet(folder);
+          const ws = discover(folder, { cwd: process.cwd(), ...reported ? { reported } : {} });
+          if (ws.manifest) return void 0;
+          const p = planFolder(ws);
+          return p.verdict === "compile" || p.verdict === "fix" ? { before: p.before, after: p.after } : { before: 0, after: 0 };
+        } catch (err) {
+          if (err instanceof DiscoveryError) return { before: 0, after: 0 };
+          if (err instanceof FolderError) return void 0;
+          throw err;
+        }
+      };
+      const report = buildReport(sessions, { last, session, plan });
+      if (report.sessions.length === 0) {
+        process.stderr.write(`
+  ${command}: no session ${values.session} in ${source}
+`);
+        return 2;
+      }
+      process.stdout.write(values.json ? reportJson(report) : renderReport(report, source, folder));
+      return 0;
+    } catch (err) {
+      if (err instanceof TranscriptError) {
+        process.stderr.write(`
+  ${command}: ${err.message}. Claude Code keeps a project's transcripts there once a session has run in it; --transcripts names another file or folder.
+`);
+        return 2;
+      }
+      throw err;
+    }
   }
   if (command === "bench") {
     try {
@@ -1189,12 +1391,15 @@ ${USAGE}`);
   }
   try {
     const preview = buildPreview(target, previewOptions);
+    const overhead = doctorMcpOverhead(typeof values.transcripts === "string" ? values.transcripts : void 0);
     if (values.json) {
-      process.stdout.write(`${renderPreviewJson(preview, named)}
+      const json = renderPreviewJson(preview, named);
+      process.stdout.write(`${overhead ? JSON.stringify({ ...JSON.parse(json), mcpOverhead: overhead }, null, 2) : json}
 `);
     } else {
       const color = !values.ci && !process.env["NO_COLOR"] && process.stdout.isTTY === true;
       process.stdout.write(renderPreviewText(preview, { color, ci: values.ci === true, target: named, diff: diffMode }));
+      if (overhead) process.stdout.write(renderMcpOverhead(overhead));
     }
     return exitCodeFor(preview.audit.findings, preview.config.failOn);
   } catch (err) {
@@ -1211,6 +1416,35 @@ ${USAGE}`);
 `);
     return 2;
   }
+}
+var OVERHEAD_SESSIONS = 20;
+function doctorMcpOverhead(transcripts) {
+  const project = readDiscovery(process.cwd())?.project ?? process.cwd();
+  try {
+    const sessions = readSessions(transcripts ? path.resolve(transcripts) : transcriptDir(project)).slice(0, OVERHEAD_SESSIONS);
+    const home = process.env["CLAUDE_CONFIG_DIR"] ? void 0 : os.homedir();
+    return mcpOverhead(sessions, readMcpConfig(realOrResolved(project), claudeConfigDir(), process.env, home));
+  } catch (err) {
+    if (err instanceof TranscriptError) return void 0;
+    throw err;
+  }
+}
+function askSecret(question) {
+  if (!process.stdin.isTTY) return Promise.resolve(fs.readFileSync(0, "utf8").trim());
+  return new Promise((resolve) => {
+    const silent = new Writable({ write: (_chunk, _encoding, done) => done() });
+    const rl = createInterface({ input: process.stdin, output: silent, terminal: true });
+    process.stdout.write(question);
+    let answer = "";
+    rl.on("line", (line) => {
+      answer = line.trim();
+      rl.close();
+    });
+    rl.on("close", () => {
+      process.stdout.write("\n");
+      resolve(answer);
+    });
+  });
 }
 function realOrResolved(p) {
   try {
