@@ -8,6 +8,7 @@ body that loads every turn, plus OnDemandMemory files that load only when a task
 Every change is lossless and can be undone. The originals are backed up first, and `undo` puts
 them back byte for byte. It all runs on your machine, on your own files, only when you ask.
 Built by [Minni AI Corp.](https://minniai.com). Docs: https://minniai.com/minnimemorymcp/docs. AI agents: start at https://minniai.com/agents.md. Demo video: https://www.youtube.com/watch?v=8T3DyjLUfKk.
+Want the whole agent? [MinniCode](https://github.com/MinniAI-com/minnicode-cli) is our open source coding agent for the terminal, with this memory layer built in.
 
 ## Requirements
 
