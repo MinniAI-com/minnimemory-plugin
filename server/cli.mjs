@@ -2,6 +2,16 @@
 /* MinniMemoryMCP (c) 2026 Minni AI Corp. Source-available under the MinniMemoryMCP License, see LICENSE. Free for personal use. Commercial use only with a MinniMemoryAgent agreement. */
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
 import {
+  parseTrimHookInput,
+  trimHookOutput
+} from "./chunks/chunk-EAQDHKC5.mjs";
+import {
+  buildPreview,
+  exitCodeFor,
+  renderPreviewJson,
+  renderPreviewText
+} from "./chunks/chunk-CKGFLMKD.mjs";
+import {
   MAX_SESSIONS,
   buildCounts,
   buildReport,
@@ -16,7 +26,15 @@ import {
   resumeCounts,
   sendCounts,
   takeCountsNotice
-} from "./chunks/chunk-XKCPAWVM.mjs";
+} from "./chunks/chunk-NU3HQNLU.mjs";
+import {
+  TranscriptError,
+  readSessions,
+  transcriptDir
+} from "./chunks/chunk-YDUY6RXR.mjs";
+import {
+  VERSION
+} from "./chunks/chunk-4WOJ4KUZ.mjs";
 import {
   forgetPlaced,
   noteHookRan,
@@ -24,7 +42,7 @@ import {
   renderDriftNotice,
   renderHook,
   renderPollAdvice
-} from "./chunks/chunk-HFN5SV2V.mjs";
+} from "./chunks/chunk-XCU2E2EW.mjs";
 import {
   RecallDirError,
   compiledFolders,
@@ -36,41 +54,22 @@ import {
   recordedSet,
   saveDiscovery,
   saveStart
-} from "./chunks/chunk-TCHE5JVA.mjs";
-import {
-  parseTrimHookInput,
-  trimHookOutput
-} from "./chunks/chunk-EAQDHKC5.mjs";
-import {
-  buildPreview,
-  exitCodeFor,
-  renderPreviewJson,
-  renderPreviewText
-} from "./chunks/chunk-MYRH726Z.mjs";
-import {
-  TranscriptError,
-  readSessions,
-  transcriptDir
-} from "./chunks/chunk-WOXIN5OU.mjs";
-import {
-  VERSION
-} from "./chunks/chunk-Q73XR6S3.mjs";
-import "./chunks/chunk-BBW2DJ2W.mjs";
+} from "./chunks/chunk-MAMWQ5CU.mjs";
+import "./chunks/chunk-FJPNV5VR.mjs";
 import {
   model,
   readWorkload,
   renderBounds,
   renderModel,
   renderNoWorkload
-} from "./chunks/chunk-P66KMWC6.mjs";
+} from "./chunks/chunk-IOIONSB4.mjs";
 import {
   McpTargetError,
   loadManifest,
   recall
-} from "./chunks/chunk-S46WRE3P.mjs";
+} from "./chunks/chunk-EAS36CRM.mjs";
 import {
   DiscoveryError,
-  PolicyError,
   RULES,
   applyFolderPlan,
   applyFolderUndo,
@@ -78,17 +77,18 @@ import {
   buildClaudeMap,
   buildCodexMap,
   claudeMapJson,
+  clearTemps,
   codexMapJson,
   codexUserTarget,
   codexUserTargetNote,
   currentTraits,
+  damagedOriginalMessage,
   detectPhase,
   discover,
   hookCapable,
   keptBackupsNote,
   keptOnlyMessage,
   leaveReason,
-  loadPolicy,
   manifestLost,
   memoryFolderMap,
   planFolder,
@@ -98,6 +98,7 @@ import {
   processRunner,
   readFolderManifest,
   readOldManifestVersion,
+  readUndoManifest,
   renderClaudeMap,
   renderCodexMap,
   renderFolderPlan,
@@ -106,14 +107,14 @@ import {
   runUninstall,
   undoNoBackupMessage,
   undoRefusal
-} from "./chunks/chunk-QN6RB2AT.mjs";
+} from "./chunks/chunk-ZQF3BW3Q.mjs";
 import {
   BenchError,
   bounds,
   cliInvocation,
   initCommand,
   undoCommand
-} from "./chunks/chunk-E7J6JQIW.mjs";
+} from "./chunks/chunk-PCIRY6CA.mjs";
 import {
   FolderError,
   planMoves,
@@ -122,13 +123,16 @@ import {
   recordLoad,
   repoRecordPath,
   repoRecordedSet
-} from "./chunks/chunk-EILLMLQS.mjs";
+} from "./chunks/chunk-PHTLHD6D.mjs";
 import {
+  PolicyError,
+  loadPolicy,
   parseReadHookInput,
   recordRead
-} from "./chunks/chunk-WVENARCC.mjs";
+} from "./chunks/chunk-Y6AZMLAS.mjs";
 import {
   COMPILED_DIR_NAME,
+  HOST_NAMES,
   MAX_BUDGET,
   claudeConfigDir,
   currentHost,
@@ -137,7 +141,7 @@ import {
   hostLabel,
   isHostName,
   setHost
-} from "./chunks/chunk-7IU5XI6E.mjs";
+} from "./chunks/chunk-S5PNDCM3.mjs";
 import {
   isProfileName
 } from "./chunks/chunk-GRRHYJZC.mjs";
@@ -211,8 +215,7 @@ more
                                  directory (Layout B), whichever <path> is, change nothing
   minnimemory hook               UserPromptSubmit hook (Claude Code, Codex): reads hook JSON from stdin,
                                  prints a fenced memory block to stdout, or nothing on no hit.
-                                 Experimental: measured offline only, not yet in a
-                                 live session
+                                 install turns it on
   minnimemory drift              UserPromptSubmit hook (Claude Code, Codex): prints a one-line notice when
                                  memory files changed since the last apply, once per change,
                                  nothing otherwise
@@ -286,10 +289,6 @@ init and doctor options
                            CODEX_HOME is set or a Codex config.toml registers minnimemory). Codex
                            loads one AGENTS.md chain under project_doc_max_bytes, so --loaded and
                            --from-log are not needed there
-  --host <name>           claude or codex: whose load rules apply (default: detected; codex when
-                           CODEX_HOME is set or a Codex config.toml registers minnimemory). Codex
-                           loads one AGENTS.md chain under project_doc_max_bytes, so --loaded and
-                           --from-log are not needed there
   --diff <mode>           summary: the plan and the operation list, no file diffs; full: every
                            diff too                                        (default full)
   --budget <n>            always-loaded token budget AlwaysOnMemory must fit    (default: 60% of the file, at least 2000)
@@ -313,10 +312,6 @@ apply options
   --memory-dir <path>     the auto memory folder Claude Code names; also the folder to use
   --from-log              take the loaded files from Claude Code's own load log for this folder
   --only-this-folder      apply to a memory folder with nothing reported, when nothing outside loads it
-  --host <name>           claude or codex: whose load rules apply (default: detected; codex when
-                           CODEX_HOME is set or a Codex config.toml registers minnimemory). Codex
-                           loads one AGENTS.md chain under project_doc_max_bytes, so --loaded and
-                           --from-log are not needed there
   --host <name>           claude or codex: whose load rules apply (default: detected; codex when
                            CODEX_HOME is set or a Codex config.toml registers minnimemory). Codex
                            loads one AGENTS.md chain under project_doc_max_bytes, so --loaded and
@@ -375,10 +370,6 @@ doctor options
   --memory-dir <path>     the auto memory folder Claude Code names; also the folder to use
   --from-log              take the loaded files from Claude Code's own load log for this folder
   --only-this-folder      apply to a memory folder with nothing reported, when nothing outside loads it
-  --host <name>           claude or codex: whose load rules apply (default: detected; codex when
-                           CODEX_HOME is set or a Codex config.toml registers minnimemory). Codex
-                           loads one AGENTS.md chain under project_doc_max_bytes, so --loaded and
-                           --from-log are not needed there
   --host <name>           claude or codex: whose load rules apply (default: detected; codex when
                            CODEX_HOME is set or a Codex config.toml registers minnimemory). Codex
                            loads one AGENTS.md chain under project_doc_max_bytes, so --loaded and
@@ -484,16 +475,17 @@ function runMcpCommand(target, values) {
     return 2;
   }
   void (async () => {
-    const [{ StdioServerTransport }, { createMcpServer }] = await Promise.all([
-      import("./chunks/stdio-C5ADIHFT.mjs"),
-      import("./chunks/mcpServer-HVIHPD53.mjs")
+    const [{ StdioServerTransport }, { createMcpServer, serverFacts }, { speakModern }] = await Promise.all([
+      import("./chunks/stdio-SAZGFAUA.mjs"),
+      import("./chunks/mcpServer-EP3T5227.mjs"),
+      import("./chunks/modernTransport-Q4IK6KQP.mjs")
     ]);
     const server = createMcpServer(root, {
       profile: profileName,
       allowWrite: values["allow-write"] === true,
       host: currentHost()
     });
-    await server.connect(new StdioServerTransport());
+    await server.connect(speakModern(new StdioServerTransport(), serverFacts(profileName, values["allow-write"] === true)));
   })().catch((err) => {
     process.stderr.write(`
   mcp server failed: ${err.message ?? String(err)}
@@ -859,6 +851,7 @@ ${result.output}
         } else process.stdout.write(renderPreviewText(preview, { color: false, ci: values.ci === true, target: named, flags: cliFlags, diff: diffMode }));
         const folder = preview.workspace.folderRoot ?? path.resolve(target);
         const asMemory = preview.workspace.claudeMemoryFolder ? folder : void 0;
+        const firstInit = !HOST_NAMES.some((h) => fs.existsSync(discoveryRecordPath(h)));
         const where = saveDiscovery(process.cwd(), freshReport ? { ...freshReport, ...freshReport.memoryDir ?? asMemory ? { memoryDir: freshReport.memoryDir ?? asMemory } : {} } : void 0, folder);
         if (!freshReport && codexMap) saveStart(process.cwd(), codexMap.chain.map((c) => c.abs));
         if (freshReport && !values.json) process.stdout.write(where ? `  saved what ${hostLabel()} loads here for apply, doctor and undo: ${where}
@@ -868,6 +861,9 @@ ${result.output}
         if (foreign) process.stderr.write(`  ${foreign}
 
 `);
+        if (firstInit && where && !values.json && values.ci !== true) {
+          process.stdout.write("  From Minni AI: MinniCode Pro is our coding agent with this memory layer built in. $20 a month at https://minniai.com/minnicode\n\n");
+        }
         return 0;
       }
       const workspace = discover(target, discoverOptions);
@@ -907,7 +903,10 @@ ${result.output}
       const report = renderFolderPlan(plan, { write: true, target: named });
       applyFolderPlan(plan, { allowSecrets: values["allow-secrets"] === true });
       followMoves(planMoves(plan));
-      process.stdout.write(report);
+      const hookOff = currentTraits().hookOffNote(plan.root);
+      process.stdout.write(report + (hookOff ? `  ${hookOff}
+
+` : ""));
       return 0;
     } catch (err) {
       if (err instanceof DiscoveryError || err instanceof FolderError) {
@@ -937,7 +936,7 @@ ${result.output}
         process.stdout.write("\n  nothing to undo\n\n");
         return 0;
       }
-      const currentManifest = readFolderManifest(folderRoot);
+      const currentManifest = readUndoManifest(folderRoot);
       const oldVersion = currentManifest ? void 0 : readOldManifestVersion(folderRoot);
       const outcome = oldVersion ? planOldManifestUndo(folderRoot, oldVersion) : !currentManifest && manifestLost(folderRoot) ? planLostManifestUndo(folderRoot) : planFolderUndo(folderRoot, currentManifest);
       if (outcome.kind === "none") {
@@ -948,6 +947,7 @@ ${result.output}
 `);
           return 2;
         }
+        clearTemps([folderRoot]);
         process.stdout.write("\n  nothing to undo\n\n");
         return 0;
       }
@@ -966,6 +966,13 @@ ${result.output}
 
 `
         );
+        return 2;
+      }
+      if (outcome.kind === "damaged-original") {
+        process.stderr.write(`
+  error: ${damagedOriginalMessage(folderRoot, outcome.files)}
+
+`);
         return 2;
       }
       const refusal = undoRefusal(outcome.plan);
@@ -1015,8 +1022,8 @@ ${result.output}
     if (!MCP_STASHED) return runMcpCommand(target, values);
     void (async () => {
       const [{ StdioServerTransport }, { createDisabledMcpServer, DISABLED_MESSAGE }] = await Promise.all([
-        import("./chunks/stdio-C5ADIHFT.mjs"),
-        import("./chunks/mcpServer-HVIHPD53.mjs")
+        import("./chunks/stdio-SAZGFAUA.mjs"),
+        import("./chunks/mcpServer-EP3T5227.mjs")
       ]);
       process.stderr.write(`
   mcp: ${DISABLED_MESSAGE}
