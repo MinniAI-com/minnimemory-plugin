@@ -1,8 +1,8 @@
 {
   "name": "minnimemory",
   "displayName": "MinniMemoryMCP",
-  "version": "1.7.0",
-  "description": "Curated memory for Claude Code: audits your memory files and compiles them into a small always-on body plus files loaded on demand, then shows what that saved. Runs on your machine, lossless, undoable.",
+  "version": "1.8.0",
+  "description": "Curated memory for Claude Code: audits your memory files and compiles them into a small always-on body plus files loaded on demand, then shows what that saved. Runs on your machine, lossless, undoable. An estimated 25 to 35% lower session cost than Claude Code on its own, based on our testing.",
   "author": {
     "name": "Minni AI Corp.",
     "email": "admin@minniai.com",
