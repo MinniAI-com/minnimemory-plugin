@@ -1,33 +1,34 @@
 /* MinniMemoryMCP (c) 2026 Minni AI Corp. Source-available under the MinniMemoryMCP License, see LICENSE. Free for personal use. Commercial use only with a MinniMemoryAgent agreement. */
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
 import {
-  countsSend_exports,
-  counts_exports,
-  mcpOverhead_exports,
-  preciseRead_exports,
-  sessionReport_exports,
-  tokenAudit_exports
-} from "../chunks/chunk-NU3HQNLU.mjs";
-import "../chunks/chunk-YDUY6RXR.mjs";
-import "../chunks/chunk-4WOJ4KUZ.mjs";
-import "../chunks/chunk-XCU2E2EW.mjs";
-import "../chunks/chunk-MAMWQ5CU.mjs";
-import "../chunks/chunk-FJPNV5VR.mjs";
-import "../chunks/chunk-EAS36CRM.mjs";
-import "../chunks/chunk-ZQF3BW3Q.mjs";
-import "../chunks/chunk-PCIRY6CA.mjs";
-import "../chunks/chunk-PHTLHD6D.mjs";
-import "../chunks/chunk-Y6AZMLAS.mjs";
-import "../chunks/chunk-S5PNDCM3.mjs";
-import "../chunks/chunk-GRRHYJZC.mjs";
-import "../chunks/chunk-7F3O6E2Y.mjs";
-import "../chunks/chunk-N22PUVSB.mjs";
+  applyRecord_exports,
+  folderApply_exports,
+  importLine_exports,
+  indexCarry_exports,
+  safeWrite_exports
+} from "../chunks/chunk-WSFI2GPJ.mjs";
+import "../chunks/chunk-USQYEEL4.mjs";
+import "../chunks/chunk-PCS7L2LZ.mjs";
+import "../chunks/chunk-IPNLJRP5.mjs";
+import "../chunks/chunk-66Y7UIV3.mjs";
+import "../chunks/chunk-KJFT6Q5I.mjs";
+import "../chunks/chunk-GDEX2WPM.mjs";
+import "../chunks/chunk-RDOEKF6O.mjs";
+import "../chunks/chunk-PJL4IUW6.mjs";
+import "../chunks/chunk-GUNIQAIF.mjs";
+import "../chunks/chunk-FOJPBXGH.mjs";
+import "../chunks/chunk-5Z7OW35Z.mjs";
+import "../chunks/chunk-5AJYHFWG.mjs";
+import "../chunks/chunk-BE6IBHP7.mjs";
+import "../chunks/chunk-YRGRV5ZX.mjs";
+import "../chunks/chunk-3GZ4H2PH.mjs";
+import "../chunks/chunk-QJ5E5S5T.mjs";
+import "../chunks/chunk-54YQEXEG.mjs";
 import "../chunks/chunk-FBGDUD5V.mjs";
 export {
-  counts_exports as m0,
-  countsSend_exports as m1,
-  tokenAudit_exports as m2,
-  sessionReport_exports as m3,
-  mcpOverhead_exports as m4,
-  preciseRead_exports as m5
+  safeWrite_exports as m0,
+  applyRecord_exports as m1,
+  folderApply_exports as m2,
+  importLine_exports as m3,
+  indexCarry_exports as m4
 };

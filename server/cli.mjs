@@ -2,39 +2,42 @@
 /* MinniMemoryMCP (c) 2026 Minni AI Corp. Source-available under the MinniMemoryMCP License, see LICENSE. Free for personal use. Commercial use only with a MinniMemoryAgent agreement. */
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
 import {
+  mcpOverhead,
+  preciseReadOutput,
+  readMcpConfig,
+  renderMcpOverhead
+} from "./chunks/chunk-2I753SCB.mjs";
+import {
+  buildPreview,
+  renderPreviewJson,
+  renderPreviewText
+} from "./chunks/chunk-SGBL3AHN.mjs";
+import {
+  exitCodeFor
+} from "./chunks/chunk-X6ZZ2IMA.mjs";
+import {
   parseTrimHookInput,
   trimHookOutput
 } from "./chunks/chunk-EAQDHKC5.mjs";
 import {
-  buildPreview,
-  exitCodeFor,
-  renderPreviewJson,
-  renderPreviewText
-} from "./chunks/chunk-CKGFLMKD.mjs";
-import {
-  MAX_SESSIONS,
-  buildCounts,
   buildReport,
   joinCounts,
-  mcpOverhead,
   pauseCounts,
-  preciseReadOutput,
-  readMcpConfig,
-  renderMcpOverhead,
   renderReport,
   reportJson,
   resumeCounts,
   sendCounts,
   takeCountsNotice
-} from "./chunks/chunk-NU3HQNLU.mjs";
+} from "./chunks/chunk-PRWC7PGW.mjs";
 import {
   TranscriptError,
   readSessions,
   transcriptDir
-} from "./chunks/chunk-YDUY6RXR.mjs";
+} from "./chunks/chunk-IUFMV2UZ.mjs";
 import {
-  VERSION
-} from "./chunks/chunk-4WOJ4KUZ.mjs";
+  MAX_SESSIONS,
+  buildCounts
+} from "./chunks/chunk-WGFGYHIF.mjs";
 import {
   forgetPlaced,
   noteHookRan,
@@ -42,32 +45,33 @@ import {
   renderDriftNotice,
   renderHook,
   renderPollAdvice
-} from "./chunks/chunk-XCU2E2EW.mjs";
+} from "./chunks/chunk-OG25WJXG.mjs";
+import "./chunks/chunk-2IIFHZKL.mjs";
 import {
-  RecallDirError,
   compiledFolders,
   discoveryRecordPath,
   followMoves,
   foreignMemoryFolderNote,
   readDiscovery,
-  recallDir,
   recordedSet,
   saveDiscovery,
   saveStart
-} from "./chunks/chunk-MAMWQ5CU.mjs";
-import "./chunks/chunk-FJPNV5VR.mjs";
+} from "./chunks/chunk-C337O6I7.mjs";
+import {
+  RecallDirError,
+  recallDir
+} from "./chunks/chunk-CIV5L7QS.mjs";
+import "./chunks/chunk-OETFQL3R.mjs";
+import {
+  VERSION
+} from "./chunks/chunk-ZBSDS7NO.mjs";
 import {
   model,
   readWorkload,
   renderBounds,
   renderModel,
   renderNoWorkload
-} from "./chunks/chunk-IOIONSB4.mjs";
-import {
-  McpTargetError,
-  loadManifest,
-  recall
-} from "./chunks/chunk-EAS36CRM.mjs";
+} from "./chunks/chunk-CCGOQMFG.mjs";
 import {
   DiscoveryError,
   RULES,
@@ -107,33 +111,58 @@ import {
   runUninstall,
   undoNoBackupMessage,
   undoRefusal
-} from "./chunks/chunk-ZQF3BW3Q.mjs";
+} from "./chunks/chunk-WSFI2GPJ.mjs";
+import "./chunks/chunk-USQYEEL4.mjs";
+import {
+  readRepoRecord,
+  repoRecordPath,
+  repoRecordedSet
+} from "./chunks/chunk-PCS7L2LZ.mjs";
+import {
+  readLoadLog,
+  recordLoad
+} from "./chunks/chunk-IPNLJRP5.mjs";
+import "./chunks/chunk-66Y7UIV3.mjs";
+import {
+  PolicyError,
+  loadPolicy
+} from "./chunks/chunk-KJFT6Q5I.mjs";
+import {
+  FolderError,
+  planMoves
+} from "./chunks/chunk-GDEX2WPM.mjs";
+import {
+  parseReadHookInput,
+  recordRead
+} from "./chunks/chunk-RDOEKF6O.mjs";
+import {
+  McpTargetError,
+  loadManifest,
+  recall
+} from "./chunks/chunk-EQJ7TUU7.mjs";
 import {
   BenchError,
-  bounds,
+  bounds
+} from "./chunks/chunk-PJL4IUW6.mjs";
+import {
+  COMPILED_DIR_NAME,
+  MAX_BUDGET
+} from "./chunks/chunk-GUNIQAIF.mjs";
+import "./chunks/chunk-FOJPBXGH.mjs";
+import {
+  isProfileName
+} from "./chunks/chunk-5Z7OW35Z.mjs";
+import "./chunks/chunk-5AJYHFWG.mjs";
+import "./chunks/chunk-BE6IBHP7.mjs";
+import "./chunks/chunk-YRGRV5ZX.mjs";
+import "./chunks/chunk-3GZ4H2PH.mjs";
+import {
   cliInvocation,
   initCommand,
   undoCommand
-} from "./chunks/chunk-PCIRY6CA.mjs";
+} from "./chunks/chunk-QJ5E5S5T.mjs";
 import {
-  FolderError,
-  planMoves,
-  readLoadLog,
-  readRepoRecord,
-  recordLoad,
-  repoRecordPath,
-  repoRecordedSet
-} from "./chunks/chunk-PHTLHD6D.mjs";
-import {
-  PolicyError,
-  loadPolicy,
-  parseReadHookInput,
-  recordRead
-} from "./chunks/chunk-Y6AZMLAS.mjs";
-import {
-  COMPILED_DIR_NAME,
   HOST_NAMES,
-  MAX_BUDGET,
   claudeConfigDir,
   currentHost,
   detectHost,
@@ -141,12 +170,7 @@ import {
   hostLabel,
   isHostName,
   setHost
-} from "./chunks/chunk-S5PNDCM3.mjs";
-import {
-  isProfileName
-} from "./chunks/chunk-GRRHYJZC.mjs";
-import "./chunks/chunk-7F3O6E2Y.mjs";
-import "./chunks/chunk-N22PUVSB.mjs";
+} from "./chunks/chunk-54YQEXEG.mjs";
 import "./chunks/chunk-FBGDUD5V.mjs";
 
 // src/surface/cli.ts
@@ -158,6 +182,7 @@ import { Writable } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 var MCP_STASHED = false;
+var MINNICODE_PRO_PRICE = "$19.99 a month";
 var USAGE = `
 minnimemory ${VERSION}  the agent memory compiler
 
@@ -476,8 +501,8 @@ function runMcpCommand(target, values) {
   }
   void (async () => {
     const [{ StdioServerTransport }, { createMcpServer, serverFacts }, { speakModern }] = await Promise.all([
-      import("./chunks/stdio-SAZGFAUA.mjs"),
-      import("./chunks/mcpServer-EP3T5227.mjs"),
+      import("./chunks/stdio-HICQUS4T.mjs"),
+      import("./chunks/mcpServer-GVFDOSOR.mjs"),
       import("./chunks/modernTransport-Q4IK6KQP.mjs")
     ]);
     const server = createMcpServer(root, {
@@ -862,7 +887,9 @@ ${result.output}
 
 `);
         if (firstInit && where && !values.json && values.ci !== true) {
-          process.stdout.write("  From Minni AI: MinniCode Pro is our coding agent with this memory layer built in. $20 a month at https://minniai.com/minnicode\n\n");
+          process.stdout.write(`  From Minni AI: MinniCode Pro is our coding agent with this memory layer built in. ${MINNICODE_PRO_PRICE} at https://minniai.com/minnicode
+
+`);
         }
         return 0;
       }
@@ -1022,8 +1049,8 @@ ${result.output}
     if (!MCP_STASHED) return runMcpCommand(target, values);
     void (async () => {
       const [{ StdioServerTransport }, { createDisabledMcpServer, DISABLED_MESSAGE }] = await Promise.all([
-        import("./chunks/stdio-SAZGFAUA.mjs"),
-        import("./chunks/mcpServer-EP3T5227.mjs")
+        import("./chunks/stdio-HICQUS4T.mjs"),
+        import("./chunks/mcpServer-GVFDOSOR.mjs")
       ]);
       process.stderr.write(`
   mcp: ${DISABLED_MESSAGE}

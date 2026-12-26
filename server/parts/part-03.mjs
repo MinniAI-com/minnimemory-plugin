@@ -1,25 +1,14 @@
 /* MinniMemoryMCP (c) 2026 Minni AI Corp. Source-available under the MinniMemoryMCP License, see LICENSE. Free for personal use. Commercial use only with a MinniMemoryAgent agreement. */
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
 import {
-  benchReport_exports,
-  bench_exports
-} from "../chunks/chunk-IOIONSB4.mjs";
-import {
-  recall_exports
-} from "../chunks/chunk-EAS36CRM.mjs";
-import {
-  bounds_exports,
-  commands_exports
-} from "../chunks/chunk-PCIRY6CA.mjs";
-import "../chunks/chunk-S5PNDCM3.mjs";
-import "../chunks/chunk-GRRHYJZC.mjs";
-import "../chunks/chunk-7F3O6E2Y.mjs";
-import "../chunks/chunk-N22PUVSB.mjs";
+  graph_exports,
+  router_exports
+} from "../chunks/chunk-5AJYHFWG.mjs";
+import "../chunks/chunk-BE6IBHP7.mjs";
+import "../chunks/chunk-YRGRV5ZX.mjs";
+import "../chunks/chunk-3GZ4H2PH.mjs";
 import "../chunks/chunk-FBGDUD5V.mjs";
 export {
-  commands_exports as m0,
-  recall_exports as m1,
-  bounds_exports as m2,
-  bench_exports as m3,
-  benchReport_exports as m4
+  graph_exports as m0,
+  router_exports as m1
 };
