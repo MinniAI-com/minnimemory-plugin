@@ -6,15 +6,15 @@ import {
   preciseReadOutput,
   readMcpConfig,
   renderMcpOverhead
-} from "./chunks/chunk-2I753SCB.mjs";
+} from "./chunks/chunk-E5QEB2QI.mjs";
 import {
   buildPreview,
   renderPreviewJson,
   renderPreviewText
-} from "./chunks/chunk-SGBL3AHN.mjs";
+} from "./chunks/chunk-BZFL2CN5.mjs";
 import {
   exitCodeFor
-} from "./chunks/chunk-X6ZZ2IMA.mjs";
+} from "./chunks/chunk-G7LERAKI.mjs";
 import {
   parseTrimHookInput,
   trimHookOutput
@@ -28,16 +28,16 @@ import {
   resumeCounts,
   sendCounts,
   takeCountsNotice
-} from "./chunks/chunk-PRWC7PGW.mjs";
+} from "./chunks/chunk-E2MSAS6J.mjs";
 import {
   TranscriptError,
   readSessions,
   transcriptDir
-} from "./chunks/chunk-IUFMV2UZ.mjs";
+} from "./chunks/chunk-RKIRQ53A.mjs";
 import {
   MAX_SESSIONS,
   buildCounts
-} from "./chunks/chunk-WGFGYHIF.mjs";
+} from "./chunks/chunk-2S62D7MX.mjs";
 import {
   forgetPlaced,
   noteHookRan,
@@ -45,8 +45,8 @@ import {
   renderDriftNotice,
   renderHook,
   renderPollAdvice
-} from "./chunks/chunk-OG25WJXG.mjs";
-import "./chunks/chunk-2IIFHZKL.mjs";
+} from "./chunks/chunk-JCRQI2C4.mjs";
+import "./chunks/chunk-QKK7LZVB.mjs";
 import {
   compiledFolders,
   discoveryRecordPath,
@@ -56,22 +56,22 @@ import {
   recordedSet,
   saveDiscovery,
   saveStart
-} from "./chunks/chunk-C337O6I7.mjs";
+} from "./chunks/chunk-R7SNKGVI.mjs";
 import {
   RecallDirError,
   recallDir
-} from "./chunks/chunk-CIV5L7QS.mjs";
-import "./chunks/chunk-OETFQL3R.mjs";
+} from "./chunks/chunk-VWXLSW7U.mjs";
+import "./chunks/chunk-AVYEQD72.mjs";
 import {
   VERSION
-} from "./chunks/chunk-ZBSDS7NO.mjs";
+} from "./chunks/chunk-7SCKGOEX.mjs";
 import {
   model,
   readWorkload,
   renderBounds,
   renderModel,
   renderNoWorkload
-} from "./chunks/chunk-CCGOQMFG.mjs";
+} from "./chunks/chunk-MIFEVZLH.mjs";
 import {
   DiscoveryError,
   RULES,
@@ -111,50 +111,49 @@ import {
   runUninstall,
   undoNoBackupMessage,
   undoRefusal
-} from "./chunks/chunk-WSFI2GPJ.mjs";
+} from "./chunks/chunk-NA5YP6JK.mjs";
 import "./chunks/chunk-USQYEEL4.mjs";
 import {
+  readLoadLog,
   readRepoRecord,
+  recordLoad,
   repoRecordPath,
   repoRecordedSet
-} from "./chunks/chunk-PCS7L2LZ.mjs";
-import {
-  readLoadLog,
-  recordLoad
-} from "./chunks/chunk-IPNLJRP5.mjs";
-import "./chunks/chunk-66Y7UIV3.mjs";
-import {
-  PolicyError,
-  loadPolicy
-} from "./chunks/chunk-KJFT6Q5I.mjs";
+} from "./chunks/chunk-6EFCGKHX.mjs";
+import "./chunks/chunk-DT6ZUOHY.mjs";
+import "./chunks/chunk-CAUCB7NM.mjs";
 import {
   FolderError,
   planMoves
-} from "./chunks/chunk-GDEX2WPM.mjs";
+} from "./chunks/chunk-6O46ADAM.mjs";
 import {
   parseReadHookInput,
   recordRead
-} from "./chunks/chunk-RDOEKF6O.mjs";
+} from "./chunks/chunk-TFEUBH4L.mjs";
+import {
+  PolicyError,
+  loadPolicy
+} from "./chunks/chunk-JQG62ZAF.mjs";
 import {
   McpTargetError,
   loadManifest,
   recall
-} from "./chunks/chunk-EQJ7TUU7.mjs";
+} from "./chunks/chunk-W7WC62FI.mjs";
 import {
   BenchError,
   bounds
-} from "./chunks/chunk-PJL4IUW6.mjs";
+} from "./chunks/chunk-IOHEF2IX.mjs";
 import {
   COMPILED_DIR_NAME,
   MAX_BUDGET
-} from "./chunks/chunk-GUNIQAIF.mjs";
-import "./chunks/chunk-FOJPBXGH.mjs";
+} from "./chunks/chunk-DIUKCWU3.mjs";
+import "./chunks/chunk-HAPBVVAC.mjs";
 import {
   isProfileName
-} from "./chunks/chunk-5Z7OW35Z.mjs";
-import "./chunks/chunk-5AJYHFWG.mjs";
-import "./chunks/chunk-BE6IBHP7.mjs";
-import "./chunks/chunk-YRGRV5ZX.mjs";
+} from "./chunks/chunk-UUVPMFLN.mjs";
+import "./chunks/chunk-GAXT3UBI.mjs";
+import "./chunks/chunk-M52R3N47.mjs";
+import "./chunks/chunk-W43TO2VY.mjs";
 import "./chunks/chunk-3GZ4H2PH.mjs";
 import {
   cliInvocation,
@@ -316,7 +315,7 @@ init and doctor options
                            --from-log are not needed there
   --diff <mode>           summary: the plan and the operation list, no file diffs; full: every
                            diff too                                        (default full)
-  --budget <n>            always-loaded token budget AlwaysOnMemory must fit    (default: 60% of the file, at least 2000)
+  --budget <n>            always-loaded token budget AlwaysOnMemory must fit    (default: 60% of what loads, at least 2000)
   --profile <name>        how much token-discipline guidance to embed      (default auto)
                             auto     same as none today, for every source
                             none     structure only, embed nothing
@@ -341,7 +340,7 @@ apply options
                            CODEX_HOME is set or a Codex config.toml registers minnimemory). Codex
                            loads one AGENTS.md chain under project_doc_max_bytes, so --loaded and
                            --from-log are not needed there
-  --budget <n>            always-loaded token budget AlwaysOnMemory must fit    (default: 60% of the file, at least 2000)
+  --budget <n>            always-loaded token budget AlwaysOnMemory must fit    (default: 60% of what loads, at least 2000)
   --profile <name>        how much token-discipline guidance to embed      (default auto)
                             auto     same as none today, for every source
                             none     structure only, embed nothing
@@ -387,7 +386,7 @@ doctor options
   --json                  machine-readable output
   --ci                    terse output, no colour
   --fail-on <sev>         exit 1 at this severity or above: low, med, high   (default high)
-  --budget <n>            always-loaded token budget for MM001               (default: the compiled budget, else 60% of the file, at least 2000)
+  --budget <n>            always-loaded token budget for MM001               (default: the compiled budget, else 60% of what loads, at least 2000)
   --policy <file>         a company rule pack (policy.json): adds MM020 required lines and MM021
                            banned text, and its always-loaded budget when --budget is not given
   --loaded <path>         a file Claude Code loads this session (repeatable); the only way a
@@ -502,7 +501,7 @@ function runMcpCommand(target, values) {
   void (async () => {
     const [{ StdioServerTransport }, { createMcpServer, serverFacts }, { speakModern }] = await Promise.all([
       import("./chunks/stdio-HICQUS4T.mjs"),
-      import("./chunks/mcpServer-GVFDOSOR.mjs"),
+      import("./chunks/mcpServer-RT5A5QGY.mjs"),
       import("./chunks/modernTransport-Q4IK6KQP.mjs")
     ]);
     const server = createMcpServer(root, {
@@ -1050,7 +1049,7 @@ ${result.output}
     void (async () => {
       const [{ StdioServerTransport }, { createDisabledMcpServer, DISABLED_MESSAGE }] = await Promise.all([
         import("./chunks/stdio-HICQUS4T.mjs"),
-        import("./chunks/mcpServer-GVFDOSOR.mjs")
+        import("./chunks/mcpServer-RT5A5QGY.mjs")
       ]);
       process.stderr.write(`
   mcp: ${DISABLED_MESSAGE}

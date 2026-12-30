@@ -2,10 +2,10 @@
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
 import {
   hookRanIn
-} from "./chunk-OG25WJXG.mjs";
+} from "./chunk-JCRQI2C4.mjs";
 import {
   VERSION
-} from "./chunk-ZBSDS7NO.mjs";
+} from "./chunk-7SCKGOEX.mjs";
 import {
   claudeConfigDir
 } from "./chunk-54YQEXEG.mjs";

@@ -2,7 +2,7 @@
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
 import {
   splitFrontmatter
-} from "./chunk-YRGRV5ZX.mjs";
+} from "./chunk-W43TO2VY.mjs";
 import {
   claudeConfigDir
 } from "./chunk-54YQEXEG.mjs";

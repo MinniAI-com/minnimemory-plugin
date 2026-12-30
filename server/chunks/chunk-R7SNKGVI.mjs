@@ -3,7 +3,7 @@ import { createRequire as __minniCreateRequire } from "node:module"; const requi
 import {
   claudeProjectSlug,
   projectKeyRoots
-} from "./chunk-WSFI2GPJ.mjs";
+} from "./chunk-NA5YP6JK.mjs";
 import {
   claudeConfigDir,
   hostConfigDir,

@@ -35,6 +35,7 @@ __export(text_exports, {
   splitFrontmatter: () => splitFrontmatter,
   strictSectionVolatilityReasons: () => strictSectionVolatilityReasons,
   strictVolatilityReasons: () => strictVolatilityReasons,
+  stripGeneratedContent: () => stripGeneratedContent,
   stripGeneratedRegions: () => stripGeneratedRegions,
   volatility: () => volatility,
   volatilityReasons: () => volatilityReasons,
@@ -565,6 +566,19 @@ function keywords(heading, body, limit = 6) {
   for (const { text, weight } of weightedFragments(body)) add(text, weight);
   return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit).map(([w]) => w);
 }
+function stripGeneratedContent(content) {
+  const lines = content.split(/\r?\n/);
+  const drop = /* @__PURE__ */ new Set();
+  for (const [s, e] of [
+    [INSTRUCTIONS_START, INSTRUCTIONS_END],
+    [LIST_START, LIST_END]
+  ]) {
+    const r = generatedRegion(lines, s, e);
+    if (r) for (let i = r.from; i <= r.to; i++) drop.add(i);
+  }
+  if (drop.size === 0) return content;
+  return lines.filter((_, i) => !drop.has(i)).join("\n");
+}
 
 export {
   sections,
@@ -592,5 +606,6 @@ export {
   LIST_TRIGGER_NOISE,
   weightedFragments,
   keywords,
+  stripGeneratedContent,
   text_exports
 };

@@ -6,7 +6,7 @@
 
 Want the whole agent? [MinniCode](https://github.com/MinniAI-com/minnicode-cli) is our open source coding agent for the terminal, with this memory layer built in.
 
-MinniMemoryMCP 1.9.0 as a Claude Code plugin. It audits the memory files Claude Code loads
+MinniMemoryMCP 1.10.0 as a Claude Code plugin. It audits the memory files Claude Code loads
 (`CLAUDE.md`, `AGENTS.md`, your memory folder). It compiles them into a small AlwaysOnMemory
 body that loads every turn, plus OnDemandMemory files that load only when a task needs them.
 An estimated 25 to 35% lower session cost than Claude Code on its own, based on our testing.

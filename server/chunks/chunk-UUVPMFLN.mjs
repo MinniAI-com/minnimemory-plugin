@@ -3,7 +3,7 @@ import { createRequire as __minniCreateRequire } from "node:module"; const requi
 import {
   hasStatusPhrase,
   isStatusHeading
-} from "./chunk-YRGRV5ZX.mjs";
+} from "./chunk-W43TO2VY.mjs";
 import {
   estimateTokens
 } from "./chunk-3GZ4H2PH.mjs";
@@ -336,8 +336,8 @@ function splitRules(content, options = {}) {
     else {
       let status = underStatus;
       for (let p = h; p; p = p.parent) status ||= isStatusHeading(p.heading ?? "");
-      const why = list.some((c) => c.kind === "row") ? "table" : "long";
-      if (!status && !list.some((c) => isRule(textOf(c.start, c.end)))) moved.push({ text: lines[h.start], line: h.start, urgent: false, why });
+      const why = status ? "log" : list.some((c) => c.kind === "row") ? "table" : "long";
+      if (!list.some((c) => isRule(textOf(c.start, c.end)))) moved.push({ text: lines[h.start], line: h.start, urgent: false, why });
     }
   }
   for (const n of nodes) {
@@ -349,10 +349,16 @@ function splitRules(content, options = {}) {
     for (let p = n.parent; p; p = p.parent) above.push(p);
     const all = everythingUnder(n);
     const text = textOf(n.start, lastLine(n));
-    if (changes(own)) continue;
+    if (changes(own)) {
+      moved.push({ text: own, line: n.start, urgent: false, why: "dated" });
+      continue;
+    }
     const urgent = isUrgent(own) || listed && SUBJECT.test(own);
     const status = underStatus || above.some((a) => a.kind === "heading" ? isStatusHeading(a.heading ?? "") : changes(textOf(a.start, a.end)));
-    if (status && !urgent) continue;
+    if (status && !urgent) {
+      moved.push({ text: own, line: n.start, urgent, why: "log" });
+      continue;
+    }
     const rule = { text, line: n.start, urgent };
     const long = !listed && n.kind !== "row" && (estimateTokens(text) > RULE_LINE_MAX_TOKENS || options.led?.(own) === true);
     if (changes(text) || long && all.some((a) => a.kind !== "code" && isRule(textOf(a.start, a.end)))) {

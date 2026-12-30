@@ -1,12 +1,59 @@
 /* MinniMemoryMCP (c) 2026 Minni AI Corp. Source-available under the MinniMemoryMCP License, see LICENSE. Free for personal use. Commercial use only with a MinniMemoryAgent agreement. */
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
 import {
+  COMPILED_DIR_NAME
+} from "./chunk-DIUKCWU3.mjs";
+import {
   claudeConfigDir,
   pathKey
 } from "./chunk-54YQEXEG.mjs";
 import {
   __export
 } from "./chunk-FBGDUD5V.mjs";
+
+// src/workspace/repoRecord.ts
+var repoRecord_exports = {};
+__export(repoRecord_exports, {
+  REPO_RECORD_FILE: () => REPO_RECORD_FILE,
+  readRepoRecord: () => readRepoRecord,
+  repoRecordContent: () => repoRecordContent,
+  repoRecordPath: () => repoRecordPath,
+  repoRecordedSet: () => repoRecordedSet
+});
+import fs from "node:fs";
+import path from "node:path";
+var REPO_RECORD_FILE = "discovery.json";
+function repoRecordPath(root) {
+  return path.join(root, COMPILED_DIR_NAME, REPO_RECORD_FILE);
+}
+var inside = (root, abs) => {
+  const rel = path.relative(root, abs);
+  if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) return void 0;
+  return rel.split(path.sep).join("/");
+};
+function repoRecordContent(root, alwaysLoaded) {
+  const rels = alwaysLoaded.map((f) => inside(root, path.resolve(f))).filter((f) => f !== void 0);
+  const files = [...new Set(rels.filter((f) => path.posix.basename(f) !== "CLAUDE.local.md"))].sort();
+  const record = { version: 1, files };
+  return `${JSON.stringify(record, null, 2)}
+`;
+}
+function readRepoRecord(root) {
+  try {
+    const raw = JSON.parse(fs.readFileSync(repoRecordPath(root), "utf8"));
+    if (raw.version !== 1 || !Array.isArray(raw.files)) return void 0;
+    const files = raw.files.filter((f) => typeof f === "string" && !path.isAbsolute(f) && !f.split(/[\\/]/).includes(".."));
+    return { version: 1, files };
+  } catch {
+    return void 0;
+  }
+}
+function repoRecordedSet(root) {
+  const rec = readRepoRecord(root);
+  if (!rec || rec.files.length === 0) return void 0;
+  const files = rec.files.map((f) => path.join(root, ...f.split("/"))).filter((f) => fs.existsSync(f));
+  return { files, source: "saved", savedBy: "repo" };
+}
 
 // src/workspace/codexLoad.ts
 var codexLoad_exports = {};
@@ -25,8 +72,8 @@ __export(codexLoad_exports, {
   readCodexConfig: () => readCodexConfig,
   readToml: () => readToml
 });
-import fs from "node:fs";
-import path from "node:path";
+import fs2 from "node:fs";
+import path2 from "node:path";
 var CODEX_DEFAULT_CAP = 32 * 1024;
 var CODEX_HOST_FILES = ["AGENTS.override.md", "AGENTS.md"];
 function readToml(text) {
@@ -59,14 +106,14 @@ function readToml(text) {
 }
 function readText(abs) {
   try {
-    return fs.readFileSync(abs, "utf8");
+    return fs2.readFileSync(abs, "utf8");
   } catch {
     return void 0;
   }
 }
 function readCodexConfig(configDir, projectRoot) {
   const config = { projectDocMaxBytes: CODEX_DEFAULT_CAP, capSource: "default", fallbackNames: [], hooksEnabled: true, memoriesEnabled: false, mcpHasMinnimemory: false };
-  const files = [path.join(configDir, "config.toml"), ...projectRoot ? [path.join(projectRoot, ".codex", "config.toml")] : []];
+  const files = [path2.join(configDir, "config.toml"), ...projectRoot ? [path2.join(projectRoot, ".codex", "config.toml")] : []];
   for (const f of files) {
     const text = readText(f);
     if (text === void 0) continue;
@@ -89,17 +136,17 @@ function readCodexConfig(configDir, projectRoot) {
   return config;
 }
 function codexProjectRoot(cwd) {
-  let dir = path.resolve(cwd);
+  let dir = path2.resolve(cwd);
   for (; ; ) {
-    if (fs.existsSync(path.join(dir, ".git"))) return dir;
-    const parent = path.dirname(dir);
-    if (parent === dir) return path.resolve(cwd);
+    if (fs2.existsSync(path2.join(dir, ".git"))) return dir;
+    const parent = path2.dirname(dir);
+    if (parent === dir) return path2.resolve(cwd);
     dir = parent;
   }
 }
 function nonEmptyFile(abs) {
   try {
-    const st = fs.statSync(abs);
+    const st = fs2.statSync(abs);
     return st.isFile() && st.size > 0 ? st.size : void 0;
   } catch {
     return void 0;
@@ -107,10 +154,10 @@ function nonEmptyFile(abs) {
 }
 function pickIn(dir, names) {
   for (const name of names) {
-    const abs = path.join(dir, name);
+    const abs = path2.join(dir, name);
     const bytes = nonEmptyFile(abs);
     if (bytes === void 0) continue;
-    const agents = path.join(dir, "AGENTS.md");
+    const agents = path2.join(dir, "AGENTS.md");
     const shadows = name === "AGENTS.override.md" && nonEmptyFile(agents) !== void 0 ? agents : void 0;
     return { abs, bytes, ...shadows ? { shadows } : {} };
   }
@@ -125,7 +172,7 @@ function codexUserHostFile(configDir) {
 var CODEX_MEMORY_DIRS = ["memories_v2", "memories"];
 function codexMemoriesDir(configDir) {
   for (const name of CODEX_MEMORY_DIRS) {
-    const found = memoryFolderStats(path.join(configDir, name));
+    const found = memoryFolderStats(path2.join(configDir, name));
     if (found) return found;
   }
   return void 0;
@@ -136,17 +183,17 @@ function memoryFolderStats(abs) {
   const walk = (dir, depth) => {
     let entries;
     try {
-      entries = fs.readdirSync(dir, { withFileTypes: true });
+      entries = fs2.readdirSync(dir, { withFileTypes: true });
     } catch {
       return;
     }
     for (const e of entries) {
-      const full = path.join(dir, e.name);
+      const full = path2.join(dir, e.name);
       if (e.isDirectory() && depth < 4) walk(full, depth + 1);
       else if (e.isFile()) {
         files++;
         try {
-          bytes += fs.statSync(full).size;
+          bytes += fs2.statSync(full).size;
         } catch {
         }
       }
@@ -157,8 +204,8 @@ function memoryFolderStats(abs) {
 }
 function inCodexMemories(configDir, dir) {
   return CODEX_MEMORY_DIRS.some((name) => {
-    const rel = path.relative(path.join(configDir, name), path.resolve(dir));
-    return rel === "" || !rel.startsWith("..") && !path.isAbsolute(rel);
+    const rel = path2.relative(path2.join(configDir, name), path2.resolve(dir));
+    return rel === "" || !rel.startsWith("..") && !path2.isAbsolute(rel);
   });
 }
 function codexCandidateNames(config) {
@@ -178,21 +225,21 @@ function codexLoadedFiles(cwd, opts) {
   };
   const user = opts.user !== false ? codexUserHostFile(opts.configDir) : void 0;
   if (user) push(user, "user");
-  const root = path.resolve(opts.projectRoot);
-  const leaf = path.resolve(cwd);
-  const rel = path.relative(root, leaf);
-  const inside = rel === "" || !rel.startsWith("..") && !path.isAbsolute(rel);
+  const root = path2.resolve(opts.projectRoot);
+  const leaf = path2.resolve(cwd);
+  const rel = path2.relative(root, leaf);
+  const inside2 = rel === "" || !rel.startsWith("..") && !path2.isAbsolute(rel);
   const dirs = [root];
-  if (inside && rel) {
+  if (inside2 && rel) {
     let dir = root;
-    for (const seg of rel.split(path.sep)) {
-      dir = path.join(dir, seg);
+    for (const seg of rel.split(path2.sep)) {
+      dir = path2.join(dir, seg);
       dirs.push(dir);
     }
   }
   for (const dir of dirs) {
     const f = pickIn(dir, names);
-    if (f && !(user && pathKey(path.resolve(f.abs)) === pathKey(path.resolve(user.abs)))) push(f, "project");
+    if (f && !(user && pathKey(path2.resolve(f.abs)) === pathKey(path2.resolve(user.abs)))) push(f, "project");
   }
   return out;
 }
@@ -205,20 +252,20 @@ function codexNestedFiles(cwd, config, limits = { depth: 8, dirs: 5e3 }) {
     if (depth > limits.depth || dirs > limits.dirs) return;
     let entries;
     try {
-      entries = fs.readdirSync(dir, { withFileTypes: true });
+      entries = fs2.readdirSync(dir, { withFileTypes: true });
     } catch {
       return;
     }
     for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
       if (!e.isDirectory() || skip.has(e.name) || e.name.startsWith(".")) continue;
       dirs++;
-      const sub = path.join(dir, e.name);
+      const sub = path2.join(dir, e.name);
       const f = pickIn(sub, names);
       if (f) out.push({ abs: f.abs, bytes: f.bytes });
       walk(sub, depth + 1);
     }
   };
-  walk(path.resolve(cwd), 1);
+  walk(path2.resolve(cwd), 1);
   return out;
 }
 
@@ -229,26 +276,26 @@ __export(loadLog_exports, {
   readLoadLog: () => readLoadLog,
   recordLoad: () => recordLoad
 });
-import fs2 from "node:fs";
-import path2 from "node:path";
+import fs3 from "node:fs";
+import path3 from "node:path";
 var MAX_SESSIONS = 50;
 var MAX_LINES = 1e4;
 function slug(abs) {
   return abs.replace(/[^a-zA-Z0-9]/g, "-");
 }
 function loadLogPath(cwd) {
-  let abs = path2.resolve(cwd);
+  let abs = path3.resolve(cwd);
   try {
-    abs = fs2.realpathSync(abs);
+    abs = fs3.realpathSync(abs);
   } catch {
   }
-  return path2.join(claudeConfigDir(), "minnimemory", "loads", `${slug(abs)}.jsonl`);
+  return path3.join(claudeConfigDir(), "minnimemory", "loads", `${slug(abs)}.jsonl`);
 }
 function readLoadLog(cwd) {
   const file = loadLogPath(cwd);
   let raw;
   try {
-    raw = fs2.readFileSync(file, "utf8");
+    raw = fs3.readFileSync(file, "utf8");
   } catch {
     return void 0;
   }
@@ -257,13 +304,13 @@ function readLoadLog(cwd) {
     lines = lines.slice(-MAX_LINES);
     try {
       const tmp = `${file}.${process.pid}.tmp`;
-      fs2.writeFileSync(tmp, `${lines.join("\n")}
+      fs3.writeFileSync(tmp, `${lines.join("\n")}
 `, "utf8");
-      fs2.renameSync(tmp, file);
+      fs3.renameSync(tmp, file);
     } catch {
     }
   }
-  const log = { version: 1, cwd: path2.resolve(cwd), sessions: [], files: {} };
+  const log = { version: 1, cwd: path3.resolve(cwd), sessions: [], files: {} };
   for (const line of lines.slice(-MAX_LINES)) {
     let e;
     try {
@@ -288,18 +335,23 @@ function recordLoad(event, now = /* @__PURE__ */ new Date()) {
   if (!event.cwd || !event.file_path) return;
   try {
     const file = loadLogPath(event.cwd);
-    const line = { t: now.toISOString(), f: path2.resolve(event.cwd, event.file_path) };
+    const line = { t: now.toISOString(), f: path3.resolve(event.cwd, event.file_path) };
     if (event.load_reason) line.r = event.load_reason;
     if (event.memory_type) line.m = event.memory_type;
     if (event.session_id) line.s = event.session_id;
-    fs2.mkdirSync(path2.dirname(file), { recursive: true });
-    fs2.appendFileSync(file, `${JSON.stringify(line)}
+    fs3.mkdirSync(path3.dirname(file), { recursive: true });
+    fs3.appendFileSync(file, `${JSON.stringify(line)}
 `, "utf8");
   } catch {
   }
 }
 
 export {
+  repoRecordPath,
+  repoRecordContent,
+  readRepoRecord,
+  repoRecordedSet,
+  repoRecord_exports,
   CODEX_HOST_FILES,
   readCodexConfig,
   codexProjectRoot,

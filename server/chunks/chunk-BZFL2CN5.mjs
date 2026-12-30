@@ -3,11 +3,11 @@ import { createRequire as __minniCreateRequire } from "node:module"; const requi
 import {
   renderHuman,
   renderJson
-} from "./chunk-X6ZZ2IMA.mjs";
+} from "./chunk-G7LERAKI.mjs";
 import {
   auditWorkspace,
   resolveConfig
-} from "./chunk-OETFQL3R.mjs";
+} from "./chunk-AVYEQD72.mjs";
 import {
   codexChainFolders,
   currentTraits,
@@ -17,10 +17,10 @@ import {
   planFolder,
   renderFolderPlan,
   traitsOrNone
-} from "./chunk-WSFI2GPJ.mjs";
+} from "./chunk-NA5YP6JK.mjs";
 import {
   FolderError
-} from "./chunk-GDEX2WPM.mjs";
+} from "./chunk-6O46ADAM.mjs";
 import {
   formatTokens
 } from "./chunk-3GZ4H2PH.mjs";
@@ -66,7 +66,7 @@ function buildPreview(target, options = {}) {
   const config = resolveConfig({ ...asked, budget: measured.budget });
   const over = options.budget !== void 0 && options.budgetFromPolicy !== true ? measured.findings.find((f) => f.rule === "MM001") : void 0;
   const audit = over ? { ...measured, findings: measured.findings.filter((f) => f !== over) } : measured;
-  const budgetHeadline = over ? `always-loaded ${formatTokens(measured.alwaysLoadedTokens)} tokens, ${formatTokens(measured.alwaysLoadedTokens - measured.budget)} over the ${formatTokens(measured.budget)} you asked for` + (plan ? `; the plan below brings it to ${formatTokens(plan.after + (plan.imported?.tokens ?? 0))}` : "") : void 0;
+  const budgetHeadline = over ? `always-loaded ${formatTokens(measured.alwaysLoadedTokens)} tokens, ${formatTokens(measured.alwaysLoadedTokens - measured.budget)} over the ${formatTokens(measured.budget)} you asked for` + (plan ? `; the plan below brings it to ${formatTokens(plan.after + (plan.beside?.tokens ?? 0))}` : "") : void 0;
   const extra = budgetHeadline ? { budgetHeadline } : {};
   if (workspace.shape === "compiled" && !workspace.manifestLost && !workspace.otherBranchBackups) {
     const drifted = audit.findings.some((f) => f.rule === "MM010" || f.rule === "MM025");
@@ -146,7 +146,8 @@ function renderHosts(ws, mcp) {
 function renderPreviewText(preview, options) {
   const nothing = preview.kind === "nothing" || preview.kind === "plan" && preview.plan.verdict === "nothing";
   const collapse = options.mcp === true && nothing;
-  const audit = renderHuman(preview.audit, preview.config, { color: options.color, ci: options.ci, displayLimit: options.displayLimit, mcp: options.mcp, collapse });
+  const planSays = preview.kind === "plan" && preview.plan.verdict !== "nothing" && preview.plan.beside !== void 0 && preview.plan.after + preview.plan.beside.tokens > preview.plan.budget;
+  const audit = renderHuman(preview.audit, preview.config, { color: options.color, ci: options.ci, displayLimit: options.displayLimit, mcp: options.mcp, collapse, planSays });
   const plan = preview.kind === "plan" ? renderFolderPlan(preview.plan, { write: false, applyCommand: options.applyCommand, diff: options.diff, target: options.target, flags: options.flags, mcp: options.mcp }) : `
   ${preview.note}
 

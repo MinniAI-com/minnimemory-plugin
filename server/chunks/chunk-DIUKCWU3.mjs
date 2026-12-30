@@ -4,20 +4,20 @@ import {
   classifyKind,
   episodicFromMarkdown,
   episodicToJson
-} from "./chunk-FOJPBXGH.mjs";
+} from "./chunk-HAPBVVAC.mjs";
 import {
   defaultProfile,
   profile,
   renderInstructions,
   splitRules
-} from "./chunk-5Z7OW35Z.mjs";
+} from "./chunk-UUVPMFLN.mjs";
 import {
   buildGraph,
   buildSearchIndex,
   entryScores,
   selectTriggers,
   unitsOf
-} from "./chunk-5AJYHFWG.mjs";
+} from "./chunk-GAXT3UBI.mjs";
 import {
   GRANULARITY_TOKENS,
   INSTRUCTIONS_END,
@@ -32,7 +32,7 @@ import {
   splitFrontmatter,
   strictSectionVolatilityReasons,
   strictVolatilityReasons
-} from "./chunk-YRGRV5ZX.mjs";
+} from "./chunk-W43TO2VY.mjs";
 import {
   estimateTokens
 } from "./chunk-3GZ4H2PH.mjs";
@@ -268,9 +268,18 @@ function compile(source, options) {
     for (let i = Math.max(0, from - 1); i < lines.length; i++) if (lines[i].trimEnd() === first) return i + 1;
     return from;
   };
+  const splitSection = (text, under) => {
+    const split = splitRules(text, { under, fits });
+    if (split.kept === "" || split.rest === "") return split;
+    const rest = split.rest.split("\n");
+    const imports = importLineIndexes(rest);
+    const stays = split.kept.split("\n");
+    const nothingElse = rest.every((l, i) => l.trim() === "" || imports.has(i) || /^#{1,6}\s/.test(l) && stays.includes(l));
+    return imports.size > 0 && nothingElse ? { ...split, kept: text.trimEnd(), rest: "" } : split;
+  };
   const route = (m, at) => {
     const own = at.made && m.content.startsWith(at.made) ? m.content.slice(at.made.length).replace(/^\n+/, "") : m.content;
-    const split = splitRules(own, { under: at.under, fits });
+    const split = splitSection(own, at.under);
     for (const r of split.moved) movedRules.push({ text: r.text, line: lineOf(r.text, m.sourceStartLine), why: r.why, ...r.lead ? { lead: true } : {} });
     if (split.rules.length === 0) {
       onDemandFiles.push(m);
@@ -324,10 +333,13 @@ function compile(source, options) {
     const content = textOf(lines, startLine, endLine);
     const sectionLines = content.split("\n");
     const volatile = sectionVolatility(sectionLines);
-    const pinned = pinnedSection(s.heading, sectionLines.slice(1), lines.slice(Math.max(0, s.startLine - 4), s.startLine - 1));
+    const above = lines.slice(Math.max(0, s.startLine - 4), s.startLine - 1);
+    const pinned = pinnedSection(s.heading, sectionLines.slice(1), above);
+    const opening = sectionLines.slice(1).find((l) => l.trim() !== "") ?? "";
+    const byLine = pinned && !KEEP_MARKER.test(opening) && !pinnedSection(s.heading, [], above);
     const tier = options.alwaysOnSource || pinned ? 1 : candidateTier(s.heading, sectionLines.slice(1));
     const alwaysOnCandidate = tier > 0 && strictSectionVolatilityReasons(sectionLines).length === 0;
-    const entry = { section: { ...s, endLine }, content, endLine, tokens: estimateTokens(content), volatile, alwaysOnCandidate, tier, pinned, owner: s.startLine };
+    const entry = { section: { ...s, endLine }, content, endLine, tokens: estimateTokens(content), volatile, alwaysOnCandidate, tier, pinned, ...byLine ? { pinnedBy: opening } : {}, owner: s.startLine };
     return entry;
   };
   const strictlyVolatile = (text) => strictSectionVolatilityReasons(text.split("\n")).length > 0;
@@ -384,7 +396,7 @@ function compile(source, options) {
   const madeOf = (e) => e.tail || e.statusPart ? `${"#".repeat(e.section.level)} ${e.section.heading}` : void 0;
   const rulesIn = (e) => {
     const made = madeOf(e);
-    return splitRules(made ? e.content.slice(made.length).replace(/^\n+/, "") : e.content, { under: made ? [e.section.heading.replace(/ \(continued\)$/, "")] : [], fits });
+    return splitSection(made ? e.content.slice(made.length).replace(/^\n+/, "") : e.content, made ? [e.section.heading.replace(/ \(continued\)$/, "")] : []);
   };
   const costs = /* @__PURE__ */ new Map();
   const ruleCost = (e) => {
@@ -499,6 +511,8 @@ ${tail.map((part) => part.text).join("\n\n")}`;
       used += c.tokens - ruleCost(c);
     }
   }
+  const pinHolds = (e) => e.pinned === true && (e.pinnedBy === void 0 || !rulesIn(e).kept.includes(e.pinnedBy));
+  let filled;
   if (!options.alwaysOnSource && budget - used >= FILL_MIN_TOKENS) {
     const left = entries.filter((e) => e.alwaysOnCandidate && !kept.has(e)).sort((a, b) => Number(b.pinned === true) - Number(a.pinned === true) || a.tier - b.tier || a.section.startLine - b.section.startLine);
     for (const candidate of left) {
@@ -507,7 +521,44 @@ ${tail.map((part) => part.text).join("\n\n")}`;
       entries.splice(entries.indexOf(candidate), 1, ...split);
       kept.add(split[0]);
       used += split[0].tokens;
+      filled = { whole: candidate, split };
       break;
+    }
+  }
+  if (options.room !== void 0 && options.room < budget) {
+    const room2 = options.room;
+    const asked = (e) => !e.statusPart && !strictlyVolatile(e.content) && (options.stay ?? []).some((t) => e.content.includes(t));
+    const holdsRules = (e) => pinHolds(e) || rulesIn(e).moved.length > 0 || asked(e);
+    const pin = (a, b) => Number(b.pinned === true) - Number(a.pinned === true) || a.tier - b.tier;
+    const again = /* @__PURE__ */ new Set([...kept, ...entries.filter(asked)]);
+    if (filled && !holdsRules(filled.split[0])) {
+      const { whole, split } = filled;
+      entries.splice(entries.indexOf(split[0]), 2, whole);
+      again.delete(split[0]);
+      again.add(whole);
+    }
+    const ordinary = entries.filter((e) => again.has(e) && !holdsRules(e)).sort((a, b) => pin(a, b) || a.tokens - b.tokens);
+    used = overhead(candidates.length) + reservedFor();
+    kept.clear();
+    for (const e of again) {
+      if (ordinary.includes(e)) continue;
+      kept.add(e);
+      used += e.tokens - ruleCost(e);
+    }
+    for (const e of ordinary) {
+      if (used + e.tokens - ruleCost(e) > room2) continue;
+      kept.add(e);
+      used += e.tokens - ruleCost(e);
+    }
+    if (room2 - used >= FILL_MIN_TOKENS) {
+      for (const e of ordinary.filter((o) => !kept.has(o)).sort((a, b) => pin(a, b) || a.section.startLine - b.section.startLine)) {
+        if (options.alwaysOnSource && !e.preamble && all.some((s) => s.startLine > e.section.startLine && s.startLine <= e.endLine)) continue;
+        const split = splitHeadTail(e, room2 - used, !options.alwaysOnSource);
+        if (!split) continue;
+        entries.splice(entries.indexOf(e), 1, ...split);
+        kept.add(split[0]);
+        break;
+      }
     }
   }
   const demoted = [...entries.filter((e) => e.alwaysOnCandidate && !kept.has(e)), ...entries.filter((e) => e.tail)].filter((e) => rulesIn(e).rest !== "");
@@ -671,7 +722,7 @@ ${e.content}`,
     after: estimateTokens(alwaysOnBody),
     instructionTokens: estimateTokens(renderInstructions(profile2)),
     budget,
-    demoted: demoted.sort((a, b) => a.section.startLine - b.section.startLine).map((d) => ({ heading: d.section.heading, tokens: d.tokens, startLine: d.section.startLine, ...d.pinned ? { rule: true } : {} })),
+    demoted: demoted.sort((a, b) => a.section.startLine - b.section.startLine).map((d) => ({ heading: d.section.heading, tokens: d.tokens, startLine: d.section.startLine, ...pinHolds(d) ? { rule: true } : {} })),
     keptRules,
     movedRules
   };

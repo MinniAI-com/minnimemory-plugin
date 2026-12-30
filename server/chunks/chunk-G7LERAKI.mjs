@@ -2,14 +2,14 @@
 import { createRequire as __minniCreateRequire } from "node:module"; const require = __minniCreateRequire(import.meta.url);
 import {
   manifestLostState
-} from "./chunk-WSFI2GPJ.mjs";
+} from "./chunk-NA5YP6JK.mjs";
 import {
   RULE_LINE_MAX_TOKENS
-} from "./chunk-5Z7OW35Z.mjs";
+} from "./chunk-UUVPMFLN.mjs";
 import {
   MM010_NOT_IMPORTED,
   SEVERITY_ORDER
-} from "./chunk-BE6IBHP7.mjs";
+} from "./chunk-M52R3N47.mjs";
 import {
   TOKENIZER_ID,
   formatTokens
@@ -168,6 +168,7 @@ function renderHuman(result, config, opts) {
   lines.push(
     `  all always-loaded files: ${formatTokens(result.alwaysLoadedTokens)} tokens across ${result.alwaysLoadedFiles} file${result.alwaysLoadedFiles === 1 ? "" : "s"} (${budgetNote})`
   );
+  if (result.overBudget && !opts.planSays) lines.push(`  ${result.overBudget.text}`);
   lines.push(paint(`  tokenizer: ${result.tokenizer}, an offline estimate`, ANSI.dim, color));
   const skipped = result.workspace.skippedImports ?? [];
   if (skipped.length > 0) {
@@ -215,7 +216,7 @@ function renderHuman(result, config, opts) {
         `  drift: ${drift} file${drift === 1 ? "" : "s"} changed since the last apply (MM010). ` + (opts.mcp ? "Call apply() to re-apply." : `Re-apply with: ${applyCommand(void 0, result.workspace.folderRoot ?? result.workspace.root)}`)
       );
     }
-    lines.push(...movedRuleLines(result.movedRules ?? []));
+    lines.push(...movedRuleLines(result.movedRules ?? [], opts.mcp));
     if (notImported.length > 0) {
       const names = notImported.map((f) => f.file).join(", ");
       lines.push(
@@ -231,13 +232,21 @@ var oneLine = (text, max) => {
   const line = text.replace(/\s+/g, " ").trim();
   return line.length > max ? `${line.slice(0, max - 3)}...` : line;
 };
-function movedRuleLines(rules) {
+var WHY_MOVED = {
+  long: `over ${RULE_LINE_MAX_TOKENS} tokens`,
+  table: "in a table",
+  budget: "past the budget",
+  log: "under a log or status heading, or a dated line",
+  dated: "with a date, a checkbox or a status phrase"
+};
+function movedRuleLines(rules, mcp = false) {
   if (rules.length === 0) return [];
   const one = rules.length === 1;
-  const out = [`  ${rules.length} rule${one ? "" : "s"} load${one ? "s" : ""} only when ${one ? "its" : "their"} file is opened (over ${RULE_LINE_MAX_TOKENS} tokens, in a table, or past the budget):`];
-  for (const r of rules.slice(0, MOVED_RULES_SHOWN)) out.push(`    ${r.file}:${r.line}  ${oneLine(r.text, 80)}`);
-  if (rules.length > MOVED_RULES_SHOWN) out.push(`    and ${rules.length - MOVED_RULES_SHOWN} more`);
-  out.push("    to keep one loaded, move it into the always-loaded file as a short line of its own");
+  const out = [`  ${rules.length} rule${one ? "" : "s"} load${one ? "s" : ""} only when ${one ? "its" : "their"} file is opened:`];
+  const shown = [...rules.filter((r) => r.why !== "dated"), ...rules.filter((r) => r.why === "dated")].slice(0, MOVED_RULES_SHOWN);
+  for (const r of shown) out.push(`    ${r.file}:${r.line}  ${oneLine(r.text, 80)} (${WHY_MOVED[r.why]})`);
+  if (rules.length > MOVED_RULES_SHOWN) out.push(`    and ${rules.length - MOVED_RULES_SHOWN} more (${mcp ? 'format: "json"' : "--json"} lists every one)`);
+  out.push("    to keep one loaded, move it into the always-loaded file as a short line of its own, with no date");
   return out;
 }
 function renderJson(result, config) {
@@ -251,6 +260,7 @@ function renderJson(result, config) {
       alwaysLoadedFiles: result.alwaysLoadedFiles,
       counts: counts(result.findings),
       findings: result.findings,
+      ...result.overBudget ? { overBudget: result.overBudget } : {},
       ...result.movedRules ? { movedRules: result.movedRules.map((r) => ({ ...r, text: oneLine(r.text, 160) })) } : {}
     },
     null,
