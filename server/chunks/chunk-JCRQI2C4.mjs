@@ -3,21 +3,21 @@ import { createRequire as __minniCreateRequire } from "node:module"; const requi
 import {
   matchingLines,
   unitsNamedIn
-} from "./chunk-2IIFHZKL.mjs";
+} from "./chunk-QKK7LZVB.mjs";
 import {
   readDiscovery,
   recordedCompiledFolders,
   recordedMemoryDir,
   unrecordedStartIn
-} from "./chunk-C337O6I7.mjs";
+} from "./chunk-R7SNKGVI.mjs";
 import {
   getDirIndex,
   neededFiles,
   recallDir
-} from "./chunk-CIV5L7QS.mjs";
+} from "./chunk-VWXLSW7U.mjs";
 import {
   auditWorkspace
-} from "./chunk-OETFQL3R.mjs";
+} from "./chunk-AVYEQD72.mjs";
 import {
   currentTraits,
   detectPhase,
@@ -25,24 +25,24 @@ import {
   projectKeyRoots,
   resolveImports,
   secretFindings
-} from "./chunk-WSFI2GPJ.mjs";
+} from "./chunk-NA5YP6JK.mjs";
 import {
   appendUsage
-} from "./chunk-RDOEKF6O.mjs";
+} from "./chunk-TFEUBH4L.mjs";
 import {
   getUnitIndex,
   loadManifest,
   recall
-} from "./chunk-EQJ7TUU7.mjs";
+} from "./chunk-W7WC62FI.mjs";
 import {
   tokenize
-} from "./chunk-5AJYHFWG.mjs";
+} from "./chunk-GAXT3UBI.mjs";
 import {
   MM010_NOT_IMPORTED
-} from "./chunk-BE6IBHP7.mjs";
+} from "./chunk-M52R3N47.mjs";
 import {
   sections
-} from "./chunk-YRGRV5ZX.mjs";
+} from "./chunk-W43TO2VY.mjs";
 import {
   estimateTokens
 } from "./chunk-3GZ4H2PH.mjs";

@@ -6,10 +6,6 @@ import {
   unifiedDiff
 } from "./chunk-USQYEEL4.mjs";
 import {
-  repoRecordContent,
-  repoRecordPath
-} from "./chunk-PCS7L2LZ.mjs";
-import {
   CODEX_HOST_FILES,
   codexFileIn,
   codexLoadedFiles,
@@ -19,43 +15,50 @@ import {
   codexUserHostFile,
   inCodexMemories,
   readCodexConfig,
-  readLoadLog
-} from "./chunk-IPNLJRP5.mjs";
+  readLoadLog,
+  repoRecordContent,
+  repoRecordPath
+} from "./chunk-6EFCGKHX.mjs";
 import {
   MAX_WALK_DEPTH,
   MAX_WALK_DIRS,
   claudeLoadedFiles,
   isFile
-} from "./chunk-66Y7UIV3.mjs";
+} from "./chunk-DT6ZUOHY.mjs";
 import {
-  bannedFindings,
+  besideAdvice,
+  besideNames,
   cutHook,
   cutIndexLine,
   cutIndexLines,
   cutsARule,
   hookText,
-  normalize,
-  requiredPresent,
+  movedRules,
+  onlyRulesLine,
+  projectBudget,
   rewriteLinks,
-  rulesInMoved,
   withoutTargets
-} from "./chunk-KJFT6Q5I.mjs";
+} from "./chunk-CAUCB7NM.mjs";
 import {
   ALWAYS_ON_DIR_NAME,
   BOOKKEEPING_GITIGNORE,
   DEFAULT_HOST_BUDGET,
   DEFAULT_INDEX_NAME,
+  DETAIL_MAX_PIECES,
+  DETAIL_PIECE_TOKENS,
+  DETAIL_SPLIT_ABOVE_TOKENS,
   DIFF_MAX_LINES,
-  FOLDER_LIST_BASE_COST,
   FolderError,
   HOSTS_FILE,
   INDEX_WARN_LINES,
-  LIST_LINE_COST,
   PIECE_MIN_TOKENS,
-  ROUTED_PER_SOURCE_GUESS,
+  ROUTED_PIECE_MAX_TOKENS,
   eolOf,
+  listCostFor,
   listMdFiles,
+  movesOrdinary,
   normalised,
+  placeSource,
   planMoves,
   readSavedHosts,
   readSavedReport,
@@ -63,34 +66,34 @@ import {
   stem,
   toRel,
   withEol
-} from "./chunk-GDEX2WPM.mjs";
+} from "./chunk-6O46ADAM.mjs";
 import {
+  bannedFindings,
+  normalize,
   readUsage,
+  requiredPresent,
   summarizeUsage
-} from "./chunk-RDOEKF6O.mjs";
+} from "./chunk-TFEUBH4L.mjs";
 import {
   bounds
-} from "./chunk-PJL4IUW6.mjs";
+} from "./chunk-IOHEF2IX.mjs";
 import {
   COMPILED_DIR_NAME,
   GRAPH_FILE_NAME,
   KEEP_SHARE,
+  MAX_BUDGET,
   ON_DEMAND_DIR_NAME,
   RANGED_READ_TOKENS,
   READS_PER_TASK,
   TURNS_PER_TASK,
-  compile,
-  defaultHostBudget,
   driftHash,
-  hash,
-  mergedParts,
-  spanHeading
-} from "./chunk-GUNIQAIF.mjs";
+  hash
+} from "./chunk-DIUKCWU3.mjs";
 import {
   RULE_LINE_MAX_TOKENS,
   ruleTexts,
   splitRules
-} from "./chunk-5Z7OW35Z.mjs";
+} from "./chunk-UUVPMFLN.mjs";
 import {
   buildGraph,
   buildSearchIndex,
@@ -98,18 +101,15 @@ import {
   selectTriggers,
   serializeGraph,
   unitsOf
-} from "./chunk-5AJYHFWG.mjs";
+} from "./chunk-GAXT3UBI.mjs";
 import {
   DEFAULT_CONFIG,
   MM010_NOT_IMPORTED,
   alwaysLoaded,
-  loadedBeside,
   looksLikeCopyName
-} from "./chunk-BE6IBHP7.mjs";
+} from "./chunk-M52R3N47.mjs";
 import {
   GRANULARITY_TOKENS,
-  INSTRUCTIONS_END,
-  INSTRUCTIONS_START,
   LIST_END,
   LIST_START,
   blocks,
@@ -123,8 +123,9 @@ import {
   slugify,
   splitFrontmatter,
   strictSectionVolatilityReasons,
+  stripGeneratedContent,
   stripGeneratedRegions
-} from "./chunk-YRGRV5ZX.mjs";
+} from "./chunk-W43TO2VY.mjs";
 import {
   TOKENIZER_ID,
   estimateTokens,
@@ -268,10 +269,6 @@ __export(folder_exports, {
 var folderPlan_exports = {};
 __export(folderPlan_exports, {
   ACTS: () => ACTS,
-  DETAIL_MAX_PIECES: () => DETAIL_MAX_PIECES,
-  DETAIL_PIECE_TOKENS: () => DETAIL_PIECE_TOKENS,
-  DETAIL_SPLIT_ABOVE_TOKENS: () => DETAIL_SPLIT_ABOVE_TOKENS,
-  ROUTED_PIECE_MAX_TOKENS: () => ROUTED_PIECE_MAX_TOKENS,
   codexChainFolders: () => codexChainFolders,
   codexListNote: () => codexListNote,
   cutHook: () => cutHook,
@@ -1723,7 +1720,7 @@ var mm025 = {
       });
       return `${short.join(", ")}${texts.length > MM025_QUOTED ? ` and ${texts.length - MM025_QUOTED} more` : ""}`;
     };
-    for (const back of rulesInMoved(root, manifest).back) {
+    for (const back of movedRules(workspace, manifest, root).back) {
       if (!workspace.files.some((f) => f.alwaysLoaded && path5.resolve(f.abs) === path5.resolve(root, back.source))) continue;
       for (const f of back.files) {
         const rules = back.rules.filter((r) => r.file === f.routed.file);
@@ -2740,10 +2737,11 @@ function planOldManifestUndo(root, version) {
 }
 
 // src/workspace/folderPlan.ts
-function ruleLineIn(content) {
+function ruleLineIn(content, named = []) {
   for (const raw of content.split(/\r?\n/)) {
     const line = raw.trim().replace(/^[-*]\s+/, "");
     if (line === "" || line.startsWith("#") || /^\**\d{4}-\d{2}-\d{2}/.test(line)) continue;
+    if (named.some((n) => n.includes(line))) continue;
     if (/\b(?:always|never|must|do not|don't)\b/i.test(line) || /`(?:npm|npx|pnpm|yarn|git|make|python|node|cargo|go) [^`]+`/.test(line)) {
       return line.length > 80 ? `${line.slice(0, 77)}...` : line;
     }
@@ -2817,31 +2815,6 @@ function fixIndexLines(ws, root, indexRel, content, manifest) {
     trimmed++;
   });
   return { content: lines.join(eolOf(content) === "\r\n" ? "\r\n" : "\n"), swapped, trimmed, restored: whole.size };
-}
-function stripGeneratedContent(content) {
-  const lines = content.split(/\r?\n/);
-  const drop = /* @__PURE__ */ new Set();
-  for (const [s, e] of [
-    [INSTRUCTIONS_START, INSTRUCTIONS_END],
-    [LIST_START, LIST_END]
-  ]) {
-    const r = generatedRegion(lines, s, e);
-    if (r) for (let i = r.from; i <= r.to; i++) drop.add(i);
-  }
-  if (drop.size === 0) return content;
-  return lines.filter((_, i) => !drop.has(i)).join("\n");
-}
-function hasH1(content) {
-  const lines = content.split(/\r?\n/);
-  const { bodyStartLine } = splitFrontmatter(lines);
-  return lines.slice(bodyStartLine - 1).some((l) => /^#\s+\S/.test(l));
-}
-function dropSyntheticTitle(body, title) {
-  const lines = body.split("\n");
-  const at = lines.findIndex((l) => l === `# ${title}`);
-  if (at < 0) return body;
-  lines.splice(at, lines[at + 1] === "" ? 2 : 1);
-  return lines.join("\n");
 }
 function routedFrontmatter(name, heading, parentRel, type) {
   const lines = ["---", `name: ${name}`, `description: "${heading.replace(/"/g, "'")} (routed from ${path10.basename(parentRel)} by minnimemory)"`];
@@ -3034,117 +3007,6 @@ function refuseList(host) {
     minnimemory apply "${dir}"      sort it into AlwaysOnMemory/ and OnDemandMemory/`
   );
 }
-var REASON_PIECE_NAME = {
-  volatile: "history",
-  "task-specific": "detail",
-  "over-budget": "detail"
-};
-function mergeByReason(routed) {
-  const order = [];
-  const buckets = /* @__PURE__ */ new Map();
-  const out = [];
-  for (const m of routed) {
-    if (m.reason === "generated" || m.split || m.file.endsWith(".json")) {
-      out.push(m);
-      continue;
-    }
-    const key2 = REASON_PIECE_NAME[m.reason];
-    if (!buckets.has(key2)) {
-      buckets.set(key2, []);
-      order.push(key2);
-    }
-    buckets.get(key2)?.push(m);
-  }
-  for (const key2 of order) {
-    const bucket = buckets.get(key2) ?? [];
-    const total = bucket.reduce((n, m) => n + m.tokens, 0);
-    const perSection = key2 === "detail" && bucket.length > 1 && total > DETAIL_SPLIT_ABOVE_TOKENS;
-    const pack = (target) => {
-      const chunks2 = [];
-      const sizes2 = [];
-      for (const m of bucket) {
-        const at = chunks2.length - 1;
-        const size = at < 0 ? 0 : sizes2[at];
-        const closeSplit = perSection && (size >= target || size + m.tokens > target && size >= target / 2);
-        if (at < 0 || closeSplit || size + m.tokens > ROUTED_PIECE_MAX_TOKENS) {
-          chunks2.push([m]);
-          sizes2.push(m.tokens);
-        } else {
-          chunks2[at]?.push(m);
-          sizes2[at] = size + m.tokens;
-        }
-      }
-      return { chunks: chunks2, sizes: sizes2 };
-    };
-    let packed = pack(Math.max(DETAIL_PIECE_TOKENS, Math.ceil(total / DETAIL_MAX_PIECES)));
-    if (perSection && packed.chunks.length > DETAIL_MAX_PIECES) packed = pack(Math.max(DETAIL_PIECE_TOKENS, Math.ceil(2 * total / DETAIL_MAX_PIECES)));
-    const { chunks, sizes } = packed;
-    if (perSection && chunks.length > 1 && sizes[sizes.length - 1] < PIECE_MIN_TOKENS) {
-      const tail = chunks.pop();
-      chunks[chunks.length - 1]?.push(...tail);
-    }
-    chunks.forEach(
-      (piece, i) => out.push(mergeBucket(piece, perSection ? `${key2}-${slugify(piece[0].heading)}` : i === 0 ? key2 : `${key2}_${i + 1}`))
-    );
-  }
-  return out;
-}
-var ROUTED_PIECE_MAX_TOKENS = 2e4;
-var DETAIL_SPLIT_ABOVE_TOKENS = 1500;
-var DETAIL_PIECE_TOKENS = 800;
-var DETAIL_MAX_PIECES = 12;
-function mergeBucket(bucket, key2) {
-  const first = bucket[0];
-  if (bucket.length === 1) return { ...first, name: key2 };
-  const last = bucket[bucket.length - 1] ?? first;
-  const content = bucket.map((b) => b.content).join("\n\n");
-  return {
-    // only the first piece's made-up heading can open the merged content
-    syntheticHeading: first.syntheticHeading,
-    name: key2,
-    file: first.file,
-    heading: spanHeading(first.heading, last.heading),
-    content,
-    tokens: estimateTokens(content),
-    triggers: [...new Set(bucket.flatMap((b) => b.triggers))].slice(0, 8),
-    sourceStartLine: first.sourceStartLine,
-    sourceEndLine: last.sourceEndLine,
-    reason: bucket.some((b) => b.reason === "volatile") ? "volatile" : first.reason,
-    // The most specific kind wins, the same priority order O2 already reads a mixed bucket in
-    // (an episodic entry inside it is the reason a caller would treat the whole piece as a
-    // log; a procedural rule still matters even beside plain semantic prose).
-    kind: bucket.some((b) => b.kind === "episodic") ? "episodic" : bucket.some((b) => b.kind === "procedural") ? "procedural" : first.kind,
-    ...mergedParts(bucket)
-  };
-}
-function foldTinyPieces(alwaysOnBody, routed) {
-  const kept = [];
-  const folded = [];
-  const whole = [];
-  let body = alwaysOnBody;
-  for (const m of routed) {
-    if (m.tokens < PIECE_MIN_TOKENS && !m.generated && m.reason !== "volatile") {
-      let content = m.content.trim();
-      if (m.parts) {
-        const others = [];
-        for (const part of m.parts) {
-          if (part.kept !== "" && body.includes(part.kept)) {
-            body = body.replace(part.kept, () => part.whole.trimEnd());
-            whole.push(part.whole);
-          } else others.push(part.rest.trim());
-        }
-        content = others.join("\n\n");
-      }
-      if (m.syntheticHeading && content.startsWith(m.syntheticHeading)) content = content.slice(m.syntheticHeading.length).trimStart();
-      if (content) folded.push(content);
-    } else kept.push(m);
-  }
-  if (folded.length === 0) return { body, kept, whole };
-  return { body: `${body.trimEnd()}
-
-${folded.join("\n\n")}
-`, kept, whole };
-}
 function planOneFolder(ws, options = {}) {
   if (ws.oldManifestVersion) {
     throw new FolderError(
@@ -3186,27 +3048,47 @@ function planOneFolder(ws, options = {}) {
   const loaded = alwaysLoaded(ws);
   const sourceTokens = inputs.sources.reduce((n, f) => n + f.tokens, 0);
   const before = isFolder ? loaded.reduce((n, f) => n + f.tokens, 0) : sourceTokens;
-  const listCost = FOLDER_LIST_BASE_COST + LIST_LINE_COST * ROUTED_PER_SOURCE_GUESS * inputs.sources.length;
+  const listCost = listCostFor(inputs.sources.length);
   const fixed = isFolder ? before - sourceTokens + listCost : listCost;
   const appliedAt = existingManifest && !broken ? existingManifest.budget : void 0;
   const host = isFolder ? void 0 : inputs.sources[0];
-  const beside = host ? loadedBeside(ws, host) : [];
-  const besideTokens = beside.reduce((n, f) => n + f.tokens, 0);
-  const freshBudget = isFolder ? fixed + sourceTokens : appliedAt ?? defaultHostBudget(sourceTokens + besideTokens);
-  const inMoved = existingManifest && !broken ? rulesInMoved(root, existingManifest, appliedAt !== void 0 && (options.budget ?? freshBudget) > appliedAt) : { back: [], named: [] };
-  inMoved.back = inMoved.back.filter((b) => inputs.sources.some((f) => toRel(root, f.abs) === b.source && f.utf8 !== false));
-  const defaultBudget = inMoved.back.length > 0 ? Math.max(freshBudget, appliedAt ?? 0) : freshBudget;
-  const budget = options.budget ?? defaultBudget;
-  const budgetNote = options.budget !== void 0 ? "" : isFolder ? ` (default: every stable section stays, only volatile sections move; pass a lower --budget to demote the largest stable sections too)` : appliedAt !== void 0 ? ` (as last applied; pass --budget to change it)` : ` (default: ${Math.round(KEEP_SHARE * 100)}% of the file${beside.some((f) => f.kind === "import") ? " and what it imports" : ""}, at least ${formatTokens(DEFAULT_HOST_BUDGET)}; pass --budget to change it)`;
-  const half = Math.ceil(budget / 2);
   const tighter = options.tighter ?? { by: 0, tries: 0 };
-  const room = besideTokens > 0 ? Math.max(budget - besideTokens - tighter.by, half) : budget;
-  const pool = Math.max(0, room - fixed);
-  const shares = fairShares(inputs.sources, pool);
+  const project = host ? projectBudget(ws, host, broken ? void 0 : existingManifest, options.budget, tighter.by) : void 0;
+  const beside = project?.beside ?? [];
+  const sized = (files) => ({ tokens: files.reduce((n, f) => n + f.tokens, 0), files: files.map((f) => ({ file: toRel(root, f.abs), tokens: f.tokens })) });
+  const besideTokens = sized(beside).tokens;
+  const freshBudget = project ? project.total : fixed + sourceTokens;
+  const inMoved = existingManifest && !broken ? movedRules(ws, existingManifest, root, options.budget) : { back: [], named: [] };
+  inMoved.back = inMoved.back.filter((b) => inputs.sources.some((f) => toRel(root, f.abs) === b.source && f.utf8 !== false));
+  const withRules = (f) => {
+    const body = normalised(isFolder ? f.content : withoutList(f.content));
+    return inMoved.back.find((b) => b.source === toRel(root, f.abs))?.into(body) ?? body;
+  };
+  const returning = isFolder && inMoved.back.length > 0;
+  const sourcesNow = returning ? inputs.sources.map((f) => ({ abs: f.abs, tokens: estimateTokens(withRules(f)) })) : inputs.sources;
+  const needed = sourcesNow.reduce((n, f) => n + f.tokens, 0);
+  const defaultBudget = returning ? Math.max(fixed + needed, appliedAt ?? 0) : freshBudget;
+  const budget = project ? project.total : options.budget ?? defaultBudget;
+  const budgetNote = options.budget !== void 0 ? "" : isFolder ? ` (default: every stable section stays, only volatile sections move; pass a lower --budget to demote the largest stable sections too)` : appliedAt !== void 0 ? budget > appliedAt ? ` (${formatTokens(appliedAt)} as last applied, and ${formatTokens(budget - appliedAt)} for files beside it that did not count then; pass --budget to change it)` : ` (as last applied; pass --budget to change it)` : ` (default: ${Math.round(KEEP_SHARE * 100)}% of the file${beside.some((f) => f.kind !== "host") ? " and what loads beside it" : ""}, at least ${formatTokens(DEFAULT_HOST_BUDGET)}; pass --budget to change it)`;
+  const pool = Math.max(0, (project ? project.room : budget) - fixed);
+  const shares = fairShares(sourcesNow, pool);
   const shareFor = (f) => shares.get(f.abs) ?? 0;
+  const rulesPool = Math.max(0, (project ? project.own : budget) - listCost);
+  const rulesShare = /* @__PURE__ */ new Map();
+  if (isFolder && pool < needed) {
+    const rulesOnly = inputs.sources.map((f) => ({
+      abs: f.abs,
+      tokens: estimateTokens(placeSource(stripGeneratedContent(withRules(f)), { sourceName: path10.basename(f.abs), profileName: "none", budget: MAX_BUDGET, room: 0, alwaysOnSource: true }).body)
+    }));
+    const fit = rulesOnly.reduce((n, f) => n + f.tokens, 0) <= rulesPool;
+    const all = fairShares(sourcesNow, rulesPool);
+    const first = fairShares(rulesOnly, rulesPool);
+    for (const f of inputs.sources) rulesShare.set(f.abs, fit ? MAX_BUDGET : Math.max(all.get(f.abs) ?? 0, first.get(f.abs) ?? 0));
+  }
   const fixedNames = loaded.filter((f) => !inputs.sources.some((s) => s.abs === f.abs)).map((f) => path10.basename(f.abs));
   const fixedWho = fixedNames.length === 0 ? "the OnDemandMemory list" : fixedNames.length === 1 ? fixedNames[0] : `${fixedNames.slice(0, -1).join(", ")} and ${fixedNames[fixedNames.length - 1]}`;
-  const shareNote = pool === 0 ? `${fixedWho} alone ${fixedNames.length === 1 ? "uses" : "use"} ${formatTokens(before - sourceTokens)} of the ${formatTokens(budget)} token budget, so every source keeps only its title and stable preamble; raise --budget to keep more` : pool >= sourceTokens ? `${formatTokens(pool)} tokens of the ${formatTokens(budget)} budget cover all ${formatTokens(sourceTokens)} tokens of the ${inputs.sources.length} always-loaded file(s); nothing is demoted for size` : `${formatTokens(pool)} tokens of the ${formatTokens(budget)} budget are shared among ${inputs.sources.length} always-loaded file(s): a file that fits an equal share keeps every stable section, the largest files split the rest`;
+  const list = besideTokens > 0 ? "the OnDemandMemory list and what loads beside it" : "the OnDemandMemory list";
+  const shareNote = !isFolder ? pool === 0 ? `${list} take${besideTokens > 0 ? "" : "s"} the ${formatTokens(budget)} token budget, so ${indexRel} keeps only its title and its rules; raise --budget to keep more` : pool >= sourceTokens ? `${formatTokens(pool)} tokens of the ${formatTokens(budget)} budget cover all ${formatTokens(sourceTokens)} tokens of ${indexRel}; nothing is demoted for size` : `${formatTokens(pool)} tokens of the ${formatTokens(budget)} budget are left for ${indexRel} after ${list}; an ordinary section that does not fit moves` : pool === 0 ? `${fixedWho} alone ${fixedNames.length === 1 ? "uses" : "use"} ${formatTokens(before - sourceTokens)} of the ${formatTokens(budget)} token budget, so every source keeps only its title and its rules; raise --budget to keep more` : pool >= needed ? `${formatTokens(pool)} tokens of the ${formatTokens(budget)} budget cover all ${formatTokens(needed)} tokens of the ${inputs.sources.length} always-loaded file(s); nothing is demoted for size` : `${formatTokens(pool)} tokens of the ${formatTokens(budget)} budget are shared among ${inputs.sources.length} always-loaded file(s): a file that fits an equal share keeps every stable section, the largest files split the rest`;
   const taken = /* @__PURE__ */ new Set();
   for (const f of ws.files) if (containedIn(root, f.abs)) taken.add(toRel(root, f.abs));
   for (const dirName of isFolder ? [ALWAYS_ON_DIR_NAME, ON_DEMAND_DIR_NAME] : [routedDir]) {
@@ -3286,9 +3168,11 @@ function planOneFolder(ws, options = {}) {
     taken.add(rel);
     return true;
   };
-  const sameBudget = existing && (options.budget === void 0 || options.budget === existingManifest?.budget);
+  const sameBudget = existing && (options.budget === void 0 || options.budget === existingManifest?.budget || project?.asApplied === true);
   const undrifted = (originRel, content) => sameBudget === true && (existingManifest?.sources ?? []).some((e) => e.compiled && e.file === originRel && e.hash === hash(normalised(content)));
   let compiledHere = false;
+  const squeezed = project !== void 0 && project.room < project.own && !existing;
+  const aloneLeaves = squeezed && !options.alone && planOneFolder(ws, { ...options, tighter: void 0, alone: true }).verdict === "leave";
   const rules = { stay: [], back: inMoved.back.flatMap((b) => b.rules), move: [] };
   for (const onDisk2 of inputs.sources) {
     let src = onDisk2;
@@ -3300,12 +3184,8 @@ function planOneFolder(ws, options = {}) {
       const body = normalised(isFolder ? src.content : withoutList(src.content));
       const together = back.into(body);
       const tokens = estimateTokens(together);
-      const added = inMoved.back.reduce((n, b) => {
-        const f = inputs.sources.find((x) => toRel(root, x.abs) === b.source);
-        const was = f ? normalised(isFolder ? f.content : withoutList(f.content)) : "";
-        return f ? n + estimateTokens(b.into(was)) - estimateTokens(was) : n;
-      }, 0);
-      if (undrifted(originRel, src.content) && destRel === originRel && before + added <= budget) {
+      const added = inputs.sources.reduce((n, f) => n + estimateTokens(withRules(f)) - estimateTokens(normalised(isFolder ? f.content : withoutList(f.content))), 0);
+      if (undrifted(originRel, src.content) && destRel === originRel && before + added <= (project ? project.own : budget)) {
         const previous2 = existingManifest?.sources.find((e) => e.file === originRel);
         copies.push({ op: "copy", from: src.abs, to: path10.join(root, COMPILED_DIR_NAME, bakDirFor(originRel), `${originRel}.bak`), content: src.content });
         if (isFolder) writes.push({ op: "write", path: src.abs, content: withEol(together, eolOf(src.content)) });
@@ -3328,7 +3208,7 @@ function planOneFolder(ws, options = {}) {
     compiledHere = true;
     const eol = eolOf(src.content);
     const sourceContent = stripGeneratedContent(src.content);
-    const compiled = compile(sourceContent, {
+    const { compiled, body: after2, routed, whole } = placeSource(sourceContent, {
       sourceName: path10.basename(originRel),
       profileName: isFolder ? "none" : options.profileName ?? "none",
       // A project host file is the one source, so it gets the whole pool, not a share capped at
@@ -3338,20 +3218,16 @@ function planOneFolder(ws, options = {}) {
       // and --budget did not help (2026-10-27). The pool still sets the list's cost aside
       // (`fixed`), which covers the compile's low estimate of it. Shares split a folder's pool
       // between its sources; a folder source charges no list.
-      budget: isFolder ? shareFor(src) : pool,
+      budget: isFolder ? rulesShare.get(src.abs) ?? shareFor(src) : rulesPool,
+      room: isFolder ? shareFor(src) : options.alone ? rulesPool : pool,
+      whole: aloneLeaves,
       episodicJson: options.episodicJson,
       // A folder's sources are the user's own always-on files: every stable section is a
       // candidate and volatility is the strict test (compile.ts, alwaysOnSource); the hint list
       // and the lenient scorer apply to a project host file only.
       alwaysOnSource: isFolder
     });
-    let after2 = compiled.alwaysOnBody;
-    if (!hasH1(sourceContent)) after2 = dropSyntheticTitle(after2, compiled.title);
-    const folded = foldTinyPieces(after2, mergeByReason(compiled.onDemandFiles));
-    after2 = `${folded.body.trimEnd()}
-`;
-    const routed = folded.kept;
-    const inWhole = (text) => folded.whole.some((w) => w.includes(text));
+    const inWhole = (text) => whole.some((w) => w.includes(text));
     for (const r of compiled.keptRules) if (!inWhole(r.text)) rules.stay.push({ file: originRel, ...r });
     const leaving = compiled.movedRules.filter((r) => !inWhole(r.text) && routed.some((m) => m.content.includes(r.text)));
     const unchanged = existing && !back && (routed.length === 0 || normalised(after2) === normalised(sourceContent)) && destRel === originRel;
@@ -3428,8 +3304,9 @@ ${m.content.trimEnd()}
 ` : `${routedFrontmatter(name, m.heading, destRel, type)}${m.content.trimEnd()}
 `, eol);
       if (prior && priorContent !== void 0) m.tokens = estimateTokens(content);
+      const here = leaving.filter((r) => m.content.includes(r.text));
       if (m.reason === "volatile") {
-        const rule = ruleLineIn(m.content);
+        const rule = ruleLineIn(m.content, here.map((r) => r.text));
         if (rule) {
           warnings.push(
             `"${m.heading}" goes to ${file} with a rule in it ("${rule}"); put a rule that must always apply in its own section with no dates, and it stays`
@@ -3437,7 +3314,6 @@ ${m.content.trimEnd()}
         }
       }
       newRouted.push({ source: destRel, m, content });
-      const here = leaving.filter((r) => m.content.includes(r.text));
       for (const { text, line, why } of here) rules.move.push({ file: originRel, text, line, why, to: file });
       const out = new Set((prior && priorContent !== void 0 ? prior.rulesOut ?? [] : []).concat(here.filter((r) => r.why === "budget" || r.lead).flatMap((r) => [r.text, ...ruleTexts(r.text)]).map(driftHash)));
       if (!isJson) {
@@ -3678,6 +3554,8 @@ ${newRouted.map((r) => r.content).join("\n")}`;
     routedDir,
     prefix: { before: existingManifest?.prefix.before ?? before, after },
     budget,
+    ...project && project.own !== project.total ? { ownBudget: project.own } : {},
+    beside: besideTokens,
     sources: mergedSources,
     hostImportBackups: manifestHostImportBackups.length > 0 ? manifestHostImportBackups : void 0,
     // Also the first one in the single field 1.1.0 reads: without it, a 1.1.0 undo of this folder
@@ -3765,7 +3643,9 @@ ${newRouted.map((r) => r.content).join("\n")}`;
   }
   if (leftWhole) verdict = "leave";
   const over = after + besideTokens - budget;
-  if (compiledHere && besideTokens > 0 && over > 0 && room > half && tighter.tries < 8) {
+  const textNow = hostBodyAfter ?? (host ? stripGeneratedContent(host.content) : "");
+  const onlyRules = project !== void 0 && over > 0 && !movesOrdinary(textNow, project.own, 0);
+  if (project && !project.asApplied && !onlyRules && compiledHere && besideTokens > 0 && over > 0 && !project.halfKept && tighter.tries < 8) {
     return planOneFolder(ws, { ...options, tighter: { by: tighter.by + over * 2 ** tighter.tries, tries: tighter.tries + 1 } });
   }
   const planHash = hashOperations(operations);
@@ -3776,9 +3656,9 @@ ${newRouted.map((r) => r.content).join("\n")}`;
   }
   let suggestion;
   if (isFolder && options.budget === void 0 && verdict === "leave" && sourceTokens > 0) {
-    const half2 = Math.round(fixed + sourceTokens / 2);
-    const alt = planOneFolder(ws, { ...options, budget: half2 });
-    suggestion = { budget: half2, after: alt.after, saves: alt.before - alt.after, routed: alt.sources.reduce((n, s) => n + s.routed.length, 0) };
+    const half = Math.round(fixed + sourceTokens / 2);
+    const alt = planOneFolder(ws, { ...options, budget: half });
+    suggestion = { budget: half, after: alt.after, saves: alt.before - alt.after, routed: alt.sources.reduce((n, s) => n + s.routed.length, 0) };
   }
   return {
     root,
@@ -3794,7 +3674,8 @@ ${newRouted.map((r) => r.content).join("\n")}`;
     before,
     after,
     bounds: planBounds(manifest, before, after),
-    ...beside.some((f) => f.kind === "import") ? { imported: { tokens: besideTokens, files: beside.map((f) => ({ file: toRel(root, f.abs), tokens: f.tokens })), ...room === half ? { halfKept: true } : {} } } : {},
+    ...beside.length > 0 ? { beside: { ...sized(beside), ...onlyRules ? { onlyRules: true } : project?.halfKept ? { halfKept: true } : {} } } : {},
+    ...beside.some((f) => f.kind === "import") ? { imported: sized(beside.filter((f) => f.kind === "import")) } : {},
     budget,
     budgetNote,
     shareNote,
@@ -3952,6 +3833,7 @@ function folderPlanSummary(plan, target, flags) {
     before: plan.before,
     after: plan.after,
     bounds: plan.bounds,
+    ...plan.beside ? { beside: plan.beside } : {},
     ...plan.imported ? { imported: plan.imported } : {},
     budget: plan.budget,
     budgetNote: plan.budgetNote,
@@ -3980,28 +3862,29 @@ var cutText = (text, max) => {
   const line = text.replace(/\s+/g, " ").trim();
   return line.length > max ? `${line.slice(0, max - 3)}...` : line;
 };
-var IMPORTS_NAMED = 3;
-function importLines(plan, budgetOpt) {
-  if (!plan.imported) return [];
-  const { tokens, files, halfKept } = plan.imported;
+function besideLines(plan, budgetOpt) {
+  if (!plan.beside) return [];
+  const { tokens, files, halfKept } = plan.beside;
   const total = plan.after + tokens;
-  const names = files.slice(0, IMPORTS_NAMED).map((f) => f.file).join(", ") + (files.length > IMPORTS_NAMED ? ` and ${files.length - IMPORTS_NAMED} more` : "");
-  const out = [`  every session, with what it imports: ${formatTokens(plan.before + tokens)} -> ${formatTokens(total)} tokens; ${formatTokens(tokens)} of them stand in ${names}, which this plan does not change`];
-  if (total > plan.budget) {
+  const names = besideNames(files);
+  const advice = besideAdvice(files, plan.imported !== void 0);
+  const out = [`  every session, with what loads beside it: ${formatTokens(plan.before + tokens)} -> ${formatTokens(total)} tokens; ${formatTokens(tokens)} of them stand in ${names}, which this plan does not change`];
+  if (total > plan.budget && plan.beside.onlyRules) out.push(`  ${onlyRulesLine(total - plan.budget, plan.budget, plan.indexRel, advice)}`);
+  else if (total > plan.budget) {
     out.push(
-      `  ${formatTokens(total - plan.budget)} over the budget of ${formatTokens(plan.budget)}: ` + (halfKept ? `the imported files take ${formatTokens(tokens)} of it, and this plan does not cut ${plan.indexRel} further. To get under it, shorten those files or take an import line out.` : `the imported files count and stay as they are. A lower ${budgetOpt} moves more out of ${plan.indexRel}.`)
+      `  ${formatTokens(total - plan.budget)} over the budget of ${formatTokens(plan.budget)}: ` + (halfKept ? `the files beside it take ${formatTokens(tokens)} of it, and this plan does not cut ${plan.indexRel} further. To get under it, ${advice}.` : `the files beside it count and stay as they are. A lower ${budgetOpt} moves more out of ${plan.indexRel}.`)
     );
   }
   return out;
 }
 var RULES_SHOWN = 5;
-function ruleLines(plan, budgetOpt) {
+function ruleLines(plan, budgetOpt, jsonOpt) {
   const rules = plan.rules;
   if (!rules) return [];
   const out = [];
   const list = (items) => {
     for (const r of items.slice(0, RULES_SHOWN)) out.push(`    ${r.file}:${r.line}  ${cutText(r.text, 80)}`);
-    if (items.length > RULES_SHOWN) out.push(`    and ${items.length - RULES_SHOWN} more`);
+    if (items.length > RULES_SHOWN) out.push(`    and ${items.length - RULES_SHOWN} more (${jsonOpt} lists every one)`);
   };
   const n = (k) => `${k} rule${k === 1 ? "" : "s"}`;
   if (rules.stay.length > 0) {
@@ -4012,13 +3895,26 @@ function ruleLines(plan, budgetOpt) {
     out.push(`  ${n(rules.back.length)} come${rules.back.length === 1 ? "s" : ""} back into the always-loaded file, from a file that loads only when a task matches its words:`);
     list(rules.back);
   }
-  const long = rules.move.filter((r) => r.why !== "budget");
+  const why = (...of) => rules.move.filter((r) => of.includes(r.why));
+  const log = why("log");
+  if (log.length > 0) {
+    out.push(`  ${n(log.length)} move${log.length === 1 ? "s" : ""} with ${log.length === 1 ? "its" : "their"} section, under a heading for a log or a status ("Changelog", "Current state") or under a dated line:`);
+    list(log);
+    out.push("    to keep one loaded, move its line to a section with no such heading");
+  }
+  const dated = why("dated");
+  if (dated.length > 0) {
+    out.push(`  ${n(dated.length)} move${dated.length === 1 ? "s" : ""}, with a date, a checkbox or a status phrase ("in progress") in the text itself:`);
+    list(dated);
+    out.push("    to keep one loaded, write it as a line without them");
+  }
+  const long = why("long", "table");
   if (long.length > 0) {
     out.push(`  ${n(long.length)} move${long.length === 1 ? "s" : ""} with ${long.length === 1 ? "its" : "their"} section (over ${RULE_LINE_MAX_TOKENS} tokens, or in a table):`);
     list(long);
     out.push("    to keep one loaded, put <!-- minnimemory:keep --> on the line under its heading");
   }
-  const over = rules.move.filter((r) => r.why === "budget");
+  const over = why("budget");
   if (over.length > 0) {
     out.push(`  ${n(over.length)} move${over.length === 1 ? "s" : ""}, because the rules alone are over the budget (raise ${budgetOpt}):`);
     list(over);
@@ -4128,7 +4024,7 @@ function renderFolderPlan(plan, options) {
       lines.push(`    kept out to fit the share (raise ${budgetOpt}): ${s.demoted.map((d) => `"${d.heading}" (${formatTokens(d.tokens)}${d.rule ? ", a rule" : ""})`).join(", ")}`);
     }
   }
-  lines.push(...ruleLines(plan, budgetOpt));
+  lines.push(...ruleLines(plan, budgetOpt, mcp ? 'format: "json"' : "--json"));
   const unchanged = plan.sources.filter((s) => s.unchanged && !plan.accepted.includes(s.rel));
   if (unchanged.length > 0) lines.push(`  unchanged: ${unchanged.map((s) => s.rel).join(", ")}`);
   if (plan.accepted.length > 0) {
@@ -4140,7 +4036,7 @@ function renderFolderPlan(plan, options) {
   const pct = plan.before > 0 ? (Math.abs(saved) / plan.before * 100).toFixed(1) : "0.0";
   const change = saved === 0 ? "no change" : `${saved > 0 ? "-" : "+"}${pct}%`;
   lines.push(`  always-loaded, files this plan rewrites: ${formatTokens(plan.before)} -> ${formatTokens(plan.after)} tokens (${change})`);
-  lines.push(...importLines(plan, budgetOpt));
+  lines.push(...besideLines(plan, budgetOpt));
   const routesSomething = plan.bounds.totalOnDemandTokens > 0;
   if (plan.verdict === "compile" && !plan.existing && routesSomething) lines.push(currentTraits().costNote);
   if (plan.verdict !== "sort" && !plan.existing && plan.bounds.breakEvenCarriedTokens > 0) {

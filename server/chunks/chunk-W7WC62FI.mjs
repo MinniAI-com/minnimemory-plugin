@@ -3,10 +3,10 @@ import { createRequire as __minniCreateRequire } from "node:module"; const requi
 import {
   COMPILED_DIR_NAME,
   driftHash
-} from "./chunk-GUNIQAIF.mjs";
+} from "./chunk-DIUKCWU3.mjs";
 import {
   episodicJsonToMarkdown
-} from "./chunk-FOJPBXGH.mjs";
+} from "./chunk-HAPBVVAC.mjs";
 import {
   RECALL_MAX_TOKENS,
   buildSearchIndex,
@@ -14,17 +14,17 @@ import {
   rankUnits,
   selectUnits,
   unitsOf
-} from "./chunk-5AJYHFWG.mjs";
+} from "./chunk-GAXT3UBI.mjs";
 import {
   ROOT_TOPIC_FILE,
   allRouted,
   looseOnDemand,
   rootTopicSources
-} from "./chunk-BE6IBHP7.mjs";
+} from "./chunk-M52R3N47.mjs";
 import {
   sections,
   stripGeneratedRegions
-} from "./chunk-YRGRV5ZX.mjs";
+} from "./chunk-W43TO2VY.mjs";
 import {
   applyCommand
 } from "./chunk-QJ5E5S5T.mjs";

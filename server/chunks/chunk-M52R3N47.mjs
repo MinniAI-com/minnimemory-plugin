@@ -54,7 +54,9 @@ function alwaysLoaded(ws) {
   return ws.files.filter((f) => f.alwaysLoaded);
 }
 function loadedBeside(ws, host) {
-  return alwaysLoaded(ws).filter((f) => f.abs !== host.abs && (f.kind === "import" || f.kind === "host" && ws.pointerTarget !== void 0));
+  return alwaysLoaded(ws).filter(
+    (f) => f.abs !== host.abs && (f.kind === "import" || f.kind === "rules" && ws.codex === void 0 || f.kind === "host" && ws.pointerTarget !== void 0)
+  );
 }
 
 export {

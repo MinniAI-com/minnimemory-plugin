@@ -3,22 +3,27 @@ import { createRequire as __minniCreateRequire } from "node:module"; const requi
 import {
   RULES,
   discover,
+  planFolder,
   readFolderManifest
-} from "./chunk-WSFI2GPJ.mjs";
+} from "./chunk-NA5YP6JK.mjs";
 import {
-  rulesInMoved
-} from "./chunk-KJFT6Q5I.mjs";
+  besideAdvice,
+  movedRules,
+  onlyRulesLine,
+  plannedHost,
+  projectBudget
+} from "./chunk-CAUCB7NM.mjs";
 import {
-  defaultHostBudget
-} from "./chunk-GUNIQAIF.mjs";
+  movesOrdinary
+} from "./chunk-6O46ADAM.mjs";
 import {
   DEFAULT_CONFIG,
   SEVERITY_ORDER,
-  alwaysLoaded,
-  loadedBeside
-} from "./chunk-BE6IBHP7.mjs";
+  alwaysLoaded
+} from "./chunk-M52R3N47.mjs";
 import {
-  TOKENIZER_ID
+  TOKENIZER_ID,
+  formatTokens
 } from "./chunk-3GZ4H2PH.mjs";
 import {
   initCommand,
@@ -42,13 +47,37 @@ function resolveConfig(partial = {}) {
 }
 function budgetFor(workspace, partial) {
   if (partial.budget !== void 0) return partial.budget;
-  const compiledAt = readFolderManifest(workspace.root)?.budget;
-  if (compiledAt !== void 0) return compiledAt;
-  const host = workspace.files.find((f) => f.kind === "host" && f.alwaysLoaded);
-  const target = workspace.pointerTarget ? workspace.files.find((f) => path.relative(workspace.root, f.abs).split(path.sep).join("/") === workspace.pointerTarget) : void 0;
-  const measured = target ?? host;
-  if (measured && workspace.shape !== "memory-dir") return defaultHostBudget(measured.tokens + loadedBeside(workspace, measured).reduce((n, f) => n + f.tokens, 0));
-  return DEFAULT_CONFIG.budget;
+  const manifest = readFolderManifest(workspace.root);
+  const host = manifest?.mode === "folder" ? void 0 : plannedHost(workspace);
+  if (host) return projectBudget(workspace, host, manifest).total;
+  return manifest?.budget ?? DEFAULT_CONFIG.budget;
+}
+function overWithNothingToMove(workspace, budget, total) {
+  const host = plannedHost(workspace);
+  if (!host || total <= budget) return void 0;
+  const { own, freshRoom, beside } = projectBudget(workspace, host, workspace.manifest);
+  const onlyRules = !movesOrdinary(host.content, own, 0);
+  if (!onlyRules) {
+    const { manifest } = workspace;
+    if (manifest) {
+      const besideNow = beside.reduce((n, f) => n + f.tokens, 0);
+      if (host.tokens + besideNow > manifest.prefix.after + (manifest.beside ?? besideNow) && movesOrdinary(host.content, own, freshRoom)) return void 0;
+    } else {
+      try {
+        if (!["leave", "nothing"].includes(planFolder(workspace, { oneFolder: true }).verdict)) return void 0;
+      } catch {
+        return void 0;
+      }
+    }
+  }
+  const files = beside.map((f) => ({ file: f.rel }));
+  const advice = files.length > 0 ? besideAdvice(files, beside.some((f) => f.kind === "import")) : `shorten ${host.rel}`;
+  const over = total - budget;
+  return {
+    tokens: over,
+    onlyRules,
+    text: onlyRules ? onlyRulesLine(over, budget, host.rel, advice) : `${formatTokens(over)} over the budget of ${formatTokens(budget)}, and apply has nothing to move out of ${host.rel} at this budget. To get under it, ${advice}, or pass a lower budget.`
+  };
 }
 function selectedRules(config) {
   const only = config.only.map((s) => s.toUpperCase());
@@ -96,15 +125,18 @@ function auditWorkspace(workspace, partial = {}) {
   });
   pointAtMemoryFolder(withoutFolded, workspace);
   const loaded = alwaysLoaded(workspace);
-  const named = workspace.folderRoot && workspace.manifest ? rulesInMoved(workspace.folderRoot, workspace.manifest).named : [];
+  const total = loaded.reduce((n, f) => n + f.tokens, 0);
+  const named = workspace.folderRoot && workspace.manifest ? movedRules(workspace, workspace.manifest, workspace.folderRoot).named : [];
+  const overBudget = partial.budget === void 0 && withoutFolded.some((f) => f.rule === "MM001") ? overWithNothingToMove(workspace, config.budget, total) : void 0;
   return {
     workspace,
-    findings: sortFindings(withoutFolded),
-    alwaysLoadedTokens: loaded.reduce((n, f) => n + f.tokens, 0),
+    findings: sortFindings(overBudget ? withoutFolded.filter((f) => f.rule !== "MM001") : withoutFolded),
+    alwaysLoadedTokens: total,
     alwaysLoadedFiles: loaded.length,
     budget: config.budget,
     tokenizer: TOKENIZER_ID,
-    ...named.length > 0 ? { movedRules: named } : {}
+    ...named.length > 0 ? { movedRules: named } : {},
+    ...overBudget ? { overBudget } : {}
   };
 }
 function folderInit(folder) {

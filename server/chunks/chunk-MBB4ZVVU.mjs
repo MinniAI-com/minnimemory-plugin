@@ -14,15 +14,15 @@ import {
   planUnavailableReason,
   renderPreviewJson,
   renderPreviewText
-} from "./chunk-SGBL3AHN.mjs";
+} from "./chunk-BZFL2CN5.mjs";
 import {
   renderHuman,
   renderJson
-} from "./chunk-X6ZZ2IMA.mjs";
+} from "./chunk-G7LERAKI.mjs";
 import {
   fenceCode,
   quoteFenceLines
-} from "./chunk-OG25WJXG.mjs";
+} from "./chunk-JCRQI2C4.mjs";
 import {
   followMoves,
   foreignMemoryFolderNote,
@@ -30,14 +30,14 @@ import {
   recordedMemoryDir,
   recordedSet,
   saveDiscovery
-} from "./chunk-C337O6I7.mjs";
+} from "./chunk-R7SNKGVI.mjs";
 import {
   doctor,
   resolveConfig
-} from "./chunk-OETFQL3R.mjs";
+} from "./chunk-AVYEQD72.mjs";
 import {
   VERSION
-} from "./chunk-ZBSDS7NO.mjs";
+} from "./chunk-7SCKGOEX.mjs";
 import {
   CODEX_REPORT_RULE,
   DiscoveryError,
@@ -85,38 +85,36 @@ import {
   undoOperations,
   undoRefusal,
   writesCodexHome
-} from "./chunk-WSFI2GPJ.mjs";
-import {
-  readRepoRecord,
-  repoRecordedSet
-} from "./chunk-PCS7L2LZ.mjs";
+} from "./chunk-NA5YP6JK.mjs";
 import {
   codexLoadedFiles,
   codexProjectRoot,
-  readLoadLog
-} from "./chunk-IPNLJRP5.mjs";
+  readLoadLog,
+  readRepoRecord,
+  repoRecordedSet
+} from "./chunk-6EFCGKHX.mjs";
 import {
   FolderError,
   planMoves
-} from "./chunk-GDEX2WPM.mjs";
+} from "./chunk-6O46ADAM.mjs";
 import {
   McpTargetError,
   loadManifest,
   loadOnDemandContent,
   outlineOf,
   recall
-} from "./chunk-EQJ7TUU7.mjs";
+} from "./chunk-W7WC62FI.mjs";
 import {
   COMPILED_DIR_NAME,
   MAX_BUDGET
-} from "./chunk-GUNIQAIF.mjs";
+} from "./chunk-DIUKCWU3.mjs";
 import {
   RECALL_MAX_TOKENS
-} from "./chunk-5AJYHFWG.mjs";
+} from "./chunk-GAXT3UBI.mjs";
 import {
   SEVERITY_ORDER,
   allRouted
-} from "./chunk-BE6IBHP7.mjs";
+} from "./chunk-M52R3N47.mjs";
 import {
   applyCommand,
   initCommand,
@@ -633,7 +631,7 @@ function registerApplyTool(server, root, options) {
       description: 'Returns the command that writes the plan (backups first) and the operations it performs; this server never touches your disk. No drift: "nothing to apply". Refused on a credential-shaped source (no override over MCP), and on a compile that would not shrink the prefix unless force: true.',
       inputSchema: strictArgs({
         target: external_exports.string().optional().describe('folder in the root, "." for itself; none: the recorded memory folder; never guess'),
-        budget: external_exports.number().int().positive().refine((n) => n <= MAX_BUDGET, `at most ${MAX_BUDGET}`).optional().describe("token budget (default 60% of the file, at least 2000; a folder computes its own)"),
+        budget: external_exports.number().int().positive().refine((n) => n <= MAX_BUDGET, `at most ${MAX_BUDGET}`).optional().describe("token budget (default 60% of what loads, at least 2000; a folder computes its own)"),
         force: external_exports.boolean().optional().describe("accept a compile that would not shrink the prefix"),
         content: external_exports.boolean().optional().describe("also return file contents, for a host without a shell"),
         format: external_exports.enum(["text", "json"]).optional().describe("default text")
@@ -893,7 +891,7 @@ function registerSetupTools(server, root, options) {
       description: "Read-only: runs the full rule set against a target file or directory under this server's root and reports findings, the always-loaded token count against budget, and - for an already-compiled workspace - whether it has drifted since init (MM010) and the exact command to re-apply. Changes nothing. Use before plan()/apply() to see what a compile would be fixing. Confined to the server's root.",
       inputSchema: strictArgs({
         target: external_exports.string().optional().describe("path relative to the server root (default: root itself)"),
-        budget: external_exports.number().int().positive().refine((n) => n <= MAX_BUDGET, `at most ${MAX_BUDGET}`).optional().describe("always-loaded token budget for MM001 (default: the compiled budget, else 60% of the file, at least 2000)"),
+        budget: external_exports.number().int().positive().refine((n) => n <= MAX_BUDGET, `at most ${MAX_BUDGET}`).optional().describe("always-loaded token budget for MM001 (default: the compiled budget, else 60% of what loads, at least 2000)"),
         only: external_exports.array(external_exports.string()).optional().describe("run only these rule ids"),
         ignore: external_exports.array(external_exports.string()).optional().describe("skip these rule ids"),
         format: external_exports.enum(["text", "json"]).optional().describe('output shape (default "text"); "json" is the machine-readable report')
@@ -929,7 +927,7 @@ function registerSetupTools(server, root, options) {
       description: 'Read-only: computes what compiling a target file would do - the resulting AlwaysOnMemory plus OnDemandMemory files, exact session bounds, and the compile-versus-leave verdict - without writing anything; on a compiled workspace, the re-apply. apply() may not be enabled on this server (it requires --allow-write); plan() still stands alone as a read-only recommendation when it is not. format defaults to "text"; "json" returns a compact object (source, before/after tokens, verdict, bounds, onDemandFiles, counts) instead of the rendered report.',
       inputSchema: strictArgs({
         target: external_exports.string().optional().describe("path relative to the server root (default: root itself)"),
-        budget: external_exports.number().int().positive().refine((n) => n <= MAX_BUDGET, `at most ${MAX_BUDGET}`).optional().describe("always-loaded token budget AlwaysOnMemory must fit (default 60% of the file, at least 2000)"),
+        budget: external_exports.number().int().positive().refine((n) => n <= MAX_BUDGET, `at most ${MAX_BUDGET}`).optional().describe("always-loaded token budget AlwaysOnMemory must fit (default 60% of what loads, at least 2000)"),
         format: external_exports.enum(["text", "json"]).optional().describe('output shape (default "text")'),
         diff: DIFF_OPTION
       })
@@ -958,7 +956,7 @@ var PREVIEW_ARGS = {
   // "." for the project: a live agent asked to clean up the project's CLAUDE.md passed loaded with
   // memoryDir and no target, and the memory folder was worked on instead (accuracy run, 2026-10-08).
   target: external_exports.string().optional().describe('folder in the root; "." = this project. Omitted: the memory folder in loaded, else what init recorded'),
-  budget: external_exports.number().int().positive().refine((n) => n <= MAX_BUDGET, `at most ${MAX_BUDGET}`).optional().describe("token budget (default 60% of the file, at least 2000; a folder computes its own)"),
+  budget: external_exports.number().int().positive().refine((n) => n <= MAX_BUDGET, `at most ${MAX_BUDGET}`).optional().describe("token budget (default 60% of what loads, at least 2000; a folder computes its own)"),
   force: external_exports.boolean().optional().describe("preview the re-apply plan even with no drift"),
   format: external_exports.enum(["text", "json"]).optional().describe("default text"),
   diff: external_exports.enum(["summary", "full"]).optional().describe("default summary; full adds the unified diff")
@@ -990,7 +988,7 @@ var INIT_ARGS = {
 };
 var WRITE_ARGS = {
   target: external_exports.string().optional().describe("path relative to the server root (default: root itself)"),
-  budget: external_exports.number().int().positive().refine((n) => n <= MAX_BUDGET, `at most ${MAX_BUDGET}`).optional().describe("always-loaded token budget AlwaysOnMemory must fit (default 60% of the file, at least 2000)"),
+  budget: external_exports.number().int().positive().refine((n) => n <= MAX_BUDGET, `at most ${MAX_BUDGET}`).optional().describe("always-loaded token budget AlwaysOnMemory must fit (default 60% of what loads, at least 2000)"),
   diff: DIFF_OPTION
 };
 function registerWriteTools(server, root, options) {

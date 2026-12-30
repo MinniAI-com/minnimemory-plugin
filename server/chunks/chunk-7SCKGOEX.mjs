@@ -9,7 +9,7 @@ var version_exports = {};
 __export(version_exports, {
   VERSION: () => VERSION
 });
-var VERSION = "1.9.0";
+var VERSION = "1.10.0";
 
 export {
   VERSION,
