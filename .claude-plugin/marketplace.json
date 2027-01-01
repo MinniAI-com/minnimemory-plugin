@@ -4,7 +4,7 @@
     "name": "Minni AI Corp.",
     "url": "https://minniai.com"
   },
-  "description": "Minni AI Corp.'s Claude Code plugins.",
+  "description": "Minni AI's Claude Code plugins.",
   "plugins": [
     {
       "name": "minnimemory",

@@ -2,10 +2,6 @@
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/minniai-com-minnimemory-plugin-qb88nf?v=6162f7730cc6cbdbbeac81fcb8d5cd94)](https://m8ven.ai/mcp/minniai-com-minnimemory-plugin-qb88nf?s=readme)
 
-> MinniCode is our own low-cost, open-model coding agent, with this memory layer built in. [MinniCode Pro](https://minniai.com/minnicode) is $19.99 a month.
-
-Want the whole agent? [MinniCode](https://github.com/MinniAI-com/minnicode-cli) is our open source coding agent for the terminal, with this memory layer built in.
-
 MinniMemoryMCP 1.10.0 as a Claude Code plugin. It audits the memory files Claude Code loads
 (`CLAUDE.md`, `AGENTS.md`, your memory folder). It compiles them into a small AlwaysOnMemory
 body that loads every turn, plus OnDemandMemory files that load only when a task needs them.
@@ -14,7 +10,7 @@ Every change is lossless and can be undone. The originals are backed up first, a
 them back. Lines added to `MEMORY.md` since are kept. After any other edit to a compiled file,
 `undo` refuses and names it, and `--force` keeps a copy first. It all runs on your machine, on
 your own files, only when you ask.
-Built by [Minni AI Corp.](https://minniai.com). Docs: https://minniai.com/minnimemorymcp/docs. AI agents: start at https://minniai.com/agents.md. Demo video: https://www.youtube.com/watch?v=8T3DyjLUfKk.
+Built by [Minni AI](https://minniai.com). Docs: https://minniai.com/minnimemorymcp/docs. AI agents: start at https://minniai.com/agents.md. Demo video: https://www.youtube.com/watch?v=8T3DyjLUfKk.
 
 ## Requirements
 
@@ -38,6 +34,10 @@ chat ignores it, because a local MCP server and hooks do not run there.
 Pick one route per machine. If you ran `npx minnimemory install` before, run
 `npx -y minnimemory uninstall` first. Otherwise the server is registered twice, and every prompt
 starts two copies of each hook. The second copy stays silent, but you still pay for its start.
+
+[MinniCode](https://github.com/MinniAI-com/minnicode-cli) is our own low-cost, open-model coding
+agent, with this memory layer built in. [MinniCode Pro](https://minniai.com/minnicode) is $19.99 a
+month.
 
 ## Use
 
